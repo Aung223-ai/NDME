@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ booth.company_name|default:"Exhibitor Booth" }} - Expo Booth</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+    <link rel="icon" href="{% static 'core/favv.png' %}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'core/favv.png' %}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'core/apple-touch-icon.png' %}">
+    <style>
+        :root {
+            --booth-purple: #8f7cff;
+            --booth-purple-dark: #8850F8;
+            --booth-ink: #111111;
+            --booth-surface: #ffffff;
+            --booth-soft: #f7f6ff;
+        }
+
+        body {
+            font-family: "Sora", sans-serif;
+            background: var(--booth-soft);
+            color: var(--booth-ink);
+        }
+
+        .booth-shell {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding-bottom: 120px;
+        }
+
+        .booth-hero {
+            position: relative;
+            border-radius: 15px;
+            overflow: hidden;
+            background: #1c1c1c;
+            margin: 16px;
+        }
+
+        .booth-hero img {
+            width: 100%;
+            height: 320px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .booth-hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.02) 0%, rgba(15, 15, 15, 0.18) 100%);
+        }
+
+        .booth-brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .booth-brand-logo {
+            width: 64px;
+            height: 64px;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .booth-brand-logo[data-logo-ratio="r1_2"] {
+            width: 120px;
+            height: 60px;
+        }
+
+        .booth-brand-logo[data-logo-ratio="r1_3"] {
+            width: 132px;
+            height: 44px;
+        }
+
+        .booth-brand-logo[data-logo-ratio="r1_4"] {
+            width: 136px;
+            height: 34px;
+        }
+
+        .booth-brand-logo[data-logo-ratio="r1_5"] {
+            width: 140px;
+            height: 28px;
+        }
+
+        .booth-brand-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .booth-brand-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .booth-tagline {
+            font-size: 0.95rem;
+            opacity: 1;
+            color: rgba(17, 17, 17, 0.72);
+            margin-bottom: 0;
+        }
+
+        .booth-profile-strip {
+            margin-top: -2px;
+        }
+
+        .hero-actions {
+            position: fixed;
+            top: 92px;
+            right: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 1400;
+        }
+
+        .hero-action-btn {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            border: none;
+            background: rgba(255, 255, 255, 0.95);
+            color: var(--booth-ink);
+            display: grid;
+            place-items: center;
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.5);
+        }
+
+        .section-card {
+            background: var(--booth-surface);
+            border-radius: 15px;
+            padding: 22px;
+            margin: 0 16px 16px;
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.5);
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 12px;
+        }
+
+        .overview-pill {
+            background: var(--booth-soft);
+            border-radius: 15px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .overview-pill .value {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--booth-purple-dark);
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 6px;
+        }
+
+        .filter-chip {
+            border: 1px solid rgba(143, 124, 255, 0.3);
+            background: #f8f8ff;
+            color: var(--booth-purple-dark);
+            border-radius: 999px;
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            white-space: nowrap;
+        }
+
+        .filter-chip.active {
+            background: var(--booth-purple);
+            color: #fff;
+            border-color: var(--booth-purple);
+        }
+
+        .product-card {
+            border-radius: 15px;
+            overflow: hidden;
+            background: #f8f8ff;
+            border: 1px solid rgba(0, 0, 0, 0.04);
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.5);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-card img {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            height: auto;
+            object-fit: cover;
+            background: #f5f5ff;
+        }
+
+        .product-card-body {
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .trust-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+        }
+
+        .trust-item {
+            background: var(--booth-soft);
+            border-radius: 15px;
+            padding: 14px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            font-size: 0.9rem;
+        }
+
+        .trust-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 15px;
+            background: rgba(143, 124, 255, 0.15);
+            color: var(--booth-purple-dark);
+            display: grid;
+            place-items: center;
+        }
+
+        .offer-card {
+            border-radius: 15px;
+            padding: 16px;
+            background: linear-gradient(135deg, rgba(143, 124, 255, 0.15), rgba(143, 124, 255, 0.04));
+            border: 1px dashed rgba(143, 124, 255, 0.4);
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+        }
+
+        .gallery-grid img,
+        .gallery-video {
+            border-radius: 15px;
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+            background: #efeefe;
+        }
+
+        .cta-panel {
+            background: var(--booth-purple);
+            color: #fff;
+            border-radius: 15px;
+            padding: 24px;
+            margin: 0 16px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            align-items: flex-start;
+        }
+
+        .cta-panel .btn {
+            background: #f8f8ff;
+            color: var(--booth-purple-dark);
+            border-radius: 12px;
+            font-weight: 600;
+            padding: 10px 20px;
+        }
+
+        .booth-action-nav .bottom-nav-pill {
+            width: calc(100% - 24px);
+            max-width: 480px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .booth-action-nav .nav-item {
+            flex: 1 1 0;
+            width: auto;
+            min-width: 0;
+            height: var(--tap-size);
+            padding: 0 10px;
+            gap: 6px;
+            font-size: 1rem;
+            text-decoration: none;
+        }
+
+        .booth-action-nav .chat-mvp-btn {
+            background:
+                radial-gradient(circle at 50% -30%, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 55%),
+                linear-gradient(180deg, #2f69ff 0%, #1f4fd8 55%, #173ea8 100%);
+            border: 2px solid #2558e0;
+            border-radius: 12px;
+            color: #ffffff;
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.35),
+                inset 0 -8px 18px rgba(5, 18, 63, 0.32),
+                0 0 14px rgba(44, 114, 255, 0.45),
+                0 6px 18px rgba(16, 24, 52, 0.35);
+            animation: visit-booth-pulse 2.4s ease-in-out infinite;
+        }
+
+        .booth-action-nav .chat-mvp-btn i {
+            color: #ffffff;
+            animation: visit-booth-arrow 1.4s ease-in-out infinite;
+        }
+
+        .booth-action-nav .chat-mvp-btn span {
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        .booth-action-nav .nav-item span {
+            display: inline-block;
+            font-size: 0.95rem;
+            white-space: nowrap;
+        }
+
+        .booth-action-nav .nav-item.active {
+            flex: 1 1 0;
+            width: auto;
+            padding: 0 10px;
+            justify-content: center;
+        }
+
+        .booth-action-nav .nav-indicator {
+            display: none;
+        }
+
+        .footer-info {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            font-size: 0.9rem;
+        }
+
+        .contact-item {
+            min-width: 0;
+        }
+
+        .contact-item .fw-semibold {
+            margin-bottom: 2px;
+        }
+
+        .contact-value {
+            color: rgba(17, 17, 17, 0.72);
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .contact-value a {
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            color: #2c63f2;
+            text-decoration: underline;
+        }
+
+        .social-links {
+            grid-column: 1 / -1;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 6px;
+            min-width: 0;
+        }
+
+        .social-link-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-height: 36px;
+            padding: 7px 10px;
+            border: 1.5px solid rgba(136, 80, 248, 0.25);
+            border-radius: 12px;
+            background: #f8f8ff;
+            color: #2f2f3d;
+            text-decoration: none;
+            font-size: 0.82rem;
+            font-weight: 600;
+            line-height: 1;
+        }
+
+        .social-link-chip i {
+            font-size: 0.95rem;
+        }
+
+        .social-link-chip:hover {
+            color: #2f2f3d;
+            border-color: rgba(136, 80, 248, 0.45);
+            background: #f4f1ff;
+        }
+
+        .social-link-chip.wechat-id-btn {
+            cursor: pointer;
+        }
+
+        .icon-fallback .bi {
+            font-style: normal;
+            font-family: "Sora", sans-serif;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+            min-width: 1em;
+        }
+
+        .icon-fallback .bi::before {
+            content: "•";
+        }
+
+        .icon-fallback .bi-x-lg::before { content: "✕"; }
+        .icon-fallback .bi-share-fill::before { content: "↗"; }
+        .icon-fallback .bi-heart-fill::before { content: "♥"; }
+        .icon-fallback .bi-chat-dots-fill::before { content: "💬"; }
+        .icon-fallback .bi-box-seam-fill::before { content: "▣"; }
+        .icon-fallback .bi-patch-check-fill::before { content: "✓"; }
+        .icon-fallback .bi-award-fill::before { content: "★"; }
+        .icon-fallback .bi-shield-check::before { content: "🛡"; }
+        .icon-fallback .bi-truck::before { content: "🚚"; }
+        .icon-fallback .bi-people-fill::before { content: "👥"; }
+        .icon-fallback .bi-facebook::before { content: "f"; }
+        .icon-fallback .bi-messenger::before { content: "m"; }
+        .icon-fallback .bi-music-note-beamed::before { content: "♪"; }
+        .icon-fallback .bi-telephone-forward::before { content: "☎"; }
+        .icon-fallback .bi-send::before { content: "➤"; }
+        .icon-fallback .bi-youtube::before { content: "▶"; }
+        .icon-fallback .bi-globe2::before { content: "◍"; }
+        .icon-fallback .bi-wechat::before { content: "w"; }
+        .icon-fallback .bi-download::before { content: "⇩"; }
+        .icon-fallback .bi-play-circle::before { content: "▶"; }
+        .icon-fallback .bi-hourglass-split::before { content: "⌛"; }
+
+        @media (min-width: 576px) {
+            .footer-info {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (min-width: 992px) {
+            .booth-hero img {
+                height: 420px;
+            }
+
+            .booth-hero {
+                margin: 24px;
+            }
+
+            .section-card {
+                margin: 0 24px 20px;
+            }
+
+            .cta-panel {
+                margin: 0 24px 32px;
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+            }
+
+            .quick-bar {
+                bottom: 24px;
+            }
+
+            .footer-info {
+                grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="btn btn-light x-close-btn" type="button" onclick="if (window.history.length > 1) { history.back(); } else { window.location.href='{% url 'dashboard' %}'; }" aria-label="Close">
+        <i class="bi bi-x-lg"></i>
+    </button>
+    <div class="booth-shell">
+        <header class="d-flex justify-content-end align-items-center px-3 pt-3">
+            <span class="badge text-bg-light px-3 py-2 rounded-pill">{{ partner_tag }}</span>
+        </header>
+
+        <section class="booth-hero">
+            <img src="{{ booth_cover_url }}" alt="Booth cover">
+            <div class="booth-hero-overlay"></div>
+            <div class="hero-actions">
+                <button class="hero-action-btn share-btn" type="button" title="Share" data-share-url="{% url 'exhibitor_detail' booth.user_id %}">
+                    <i class="bi bi-share-fill"></i>
+                </button>
+                {% if user.is_authenticated %}
+                <button class="hero-action-btn like-btn {% if is_liked %}liked{% endif %}" type="button" title="Like" data-booth-id="{{ booth.id }}" data-can-like="1">
+                    <i class="bi bi-heart-fill"></i>
+                </button>
+                {% endif %}
+            </div>
+        </section>
+
+        <section class="section-card booth-profile-strip">
+            <div class="booth-brand">
+                <div class="booth-brand-logo" data-logo-ratio="{{ booth.company_logo_ratio|default:'r1_1' }}">
+                    {% if booth.company_logo %}
+                    <img src="{{ booth.company_logo.url }}" alt="{{ booth.company_name }}">
+                    {% else %}
+                    <span class="fw-bold text-dark">{{ booth.company_name|default:booth.user.username|slice:":1"|upper }}</span>
+                    {% endif %}
+                </div>
+                <div>
+                    <div class="booth-brand-title">{{ booth.company_name|default:"Solar Partner" }}</div>
+                    <p class="booth-tagline">{{ booth.company_tagline|default:"Trusted solar solutions tailored for modern projects." }}</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section-card">
+            <div class="section-title">Company Overview</div>
+            <p class="text-muted mb-3">{{ booth.about_company|default:"We help businesses deploy reliable solar systems with measurable ROI and verified installation quality."|truncatewords:40 }}</p>
+            <div class="overview-grid">
+                <div class="overview-pill">
+                    <div class="value">{{ booth.years_experience|default:"8+" }}</div>
+                    <div class="small text-muted">Years Experience</div>
+                </div>
+                <div class="overview-pill">
+                    <div class="value">{{ booth.cities_count|default:"12" }}</div>
+                    <div class="small text-muted">Countries Served</div>
+                </div>
+                <div class="overview-pill">
+                    <div class="value">{{ booth.installs_count|default:"320+" }}</div>
+                    <div class="small text-muted">Key Achievements</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section-card">
+            <div class="section-title">Products & Services</div>
+            <div class="filter-row mb-3" data-filter-group>
+                {% for cat in product_categories %}
+                <button class="filter-chip {% if forloop.first %}active{% endif %}" data-filter="{{ cat.slug }}">{{ cat.name }} ({{ cat.count }})</button>
+                {% endfor %}
+            </div>
+            <div class="row g-3" id="productGrid">
+                {% for p in products %}
+                <div class="col-12 col-md-6" data-category="{{ p.type_slug }}">
+                    <div class="product-card">
+                        {% if p.image_url %}
+                        <img src="{{ p.image_url }}" alt="{{ p.name }}">
+                        {% else %}
+                        <div class="d-flex align-items-center justify-content-center" style="height:150px;background:#f3f2ff;">
+                            <i class="bi bi-box-seam-fill fs-2 text-muted"></i>
+                        </div>
+                        {% endif %}
+                        <div class="product-card-body">
+                            <div class="fw-semibold">{{ p.name }}</div>
+                            <div class="text-muted small">{{ p.benefit|default:"High-performance solution with quick deployment."|truncatewords:18 }}</div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="badge text-bg-light">{{ p.type_name }}</span>
+                                <a href="{% url 'product_item_detail' p.id %}" class="btn btn-sm btn-outline-primary">View</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12 text-center text-muted py-4">No products available yet.</div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="section-card">
+            <div class="section-title">Why Choose Us</div>
+            <div class="trust-grid">
+                {% if why_choose_items %}
+                    {% for item in why_choose_items %}
+                    <div class="trust-item">
+                        <div class="trust-icon"><i class="bi bi-patch-check-fill"></i></div>
+                        <div>{{ item }}</div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="trust-item">
+                        <div class="trust-icon"><i class="bi bi-award-fill"></i></div>
+                        <div>Verified supplier with certificates</div>
+                    </div>
+                    <div class="trust-item">
+                        <div class="trust-icon"><i class="bi bi-shield-check"></i></div>
+                        <div>Warranty-backed service & local support</div>
+                    </div>
+                    <div class="trust-item">
+                        <div class="trust-icon"><i class="bi bi-truck"></i></div>
+                        <div>Fast delivery across regions</div>
+                    </div>
+                    <div class="trust-item">
+                        <div class="trust-icon"><i class="bi bi-people-fill"></i></div>
+                        <div>Dedicated expo consultant</div>
+                    </div>
+                {% endif %}
+            </div>
+        </section>
+
+        <section class="section-card">
+            <div class="section-title">Expo Special Offers</div>
+            <div class="row g-3">
+                {% if special_offers %}
+                    {% for offer in special_offers %}
+                    <div class="col-12 col-md-6">
+                        <div class="offer-card">
+                            <div class="fw-semibold">{{ offer }}</div>
+                            <div class="small text-muted">Limited time during Expo week.</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="col-12 col-md-6">
+                        <div class="offer-card">
+                            <div class="fw-semibold">Free system sizing consultation</div>
+                            <div class="small text-muted">Book a 15-min call with our engineer.</div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <div class="offer-card">
+                            <div class="fw-semibold">Expo-only installation discount</div>
+                            <div class="small text-muted">Save on installation labor costs.</div>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </section>
+
+        <section class="section-card" id="booth-videos">
+            <div class="section-title">Gallery & Videos</div>
+            <div class="gallery-grid mb-3">
+                {% for img in gallery_images %}
+                <img src="{{ img }}" alt="Gallery image">
+                {% endfor %}
+            </div>
+            {% if promo_videos %}
+            <div class="row g-3">
+                {% for v in promo_videos %}
+                <div class="col-12 col-md-6">
+                    {% if v.kind == 'file' %}
+                    <video controls class="gallery-video">
+                        <source src="{{ v.src }}">
+                    </video>
+                    {% elif v.kind == 'embed' %}
+                    <div class="ratio ratio-16x9 gallery-video" style="overflow:hidden;">
+                        <iframe src="{{ v.src }}" allowfullscreen loading="lazy"></iframe>
+                    </div>
+                    {% else %}
+                    <a href="{{ v.src }}" target="_blank" class="btn btn-outline-primary w-100">Open Video Link</a>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </section>
+
+        <section class="cta-panel">
+            <div>
+                <div class="fw-semibold fs-5 mb-1">Talk to our Expo Consultant</div>
+                <div class="small">Get pricing, product fit, and fast delivery details.</div>
+            </div>
+            <a href="{{ meet_action_url }}" class="btn">Chat Now</a>
+        </section>
+
+        <section class="section-card mb-5">
+            <div class="section-title">Contact & Social</div>
+            <div class="footer-info">
+                <div class="contact-item">
+                    <div class="fw-semibold">Address</div>
+                    <div class="contact-value small">{{ booth.seller_address|default:"Address not provided." }}</div>
+                </div>
+                <div class="contact-item">
+                    <div class="fw-semibold">Phone</div>
+                    <div class="contact-value small">{{ booth.seller_phone|default:"-"|linebreaksbr }}</div>
+                </div>
+                <div class="contact-item">
+                    <div class="fw-semibold">Email</div>
+                    <div class="contact-value small">{{ booth.seller_email|default:booth.user.email|default:"-" }}</div>
+                </div>
+                <div class="contact-item">
+                    <div class="fw-semibold">WeChat Account ID</div>
+                    <div class="contact-value small">{{ booth.seller_whatsapp_url|default:"-" }}</div>
+                </div>
+                <div class="contact-item">
+                    <div class="fw-semibold">Website</div>
+                    <div class="contact-value small">
+                        {% if booth.seller_website_url %}
+                        <a href="{{ booth.seller_website_url }}" target="_blank" rel="noopener">{{ booth.seller_website_url }}</a>
+                        {% else %}
+                        -
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="social-links">
+                    {% if booth.seller_facebook_url %}<a href="{{ booth.seller_facebook_url }}" class="social-link-chip" target="_blank" rel="noopener"><i class="bi bi-facebook"></i><span>Facebook</span></a>{% endif %}
+                    {% if booth.seller_messenger_url %}<a href="{{ booth.seller_messenger_url }}" class="social-link-chip" target="_blank" rel="noopener"><i class="bi bi-messenger"></i><span>Messenger</span></a>{% endif %}
+                    {% if booth.seller_whatsapp_url %}<button type="button" class="social-link-chip wechat-id-btn" data-wechat-id="{{ booth.seller_whatsapp_url|escape }}"><i class="bi bi-wechat"></i><span>WeChat</span></button>{% endif %}
+                    {% if booth.seller_tiktok_url %}<a href="{{ booth.seller_tiktok_url }}" class="social-link-chip" target="_blank" rel="noopener"><i class="bi bi-music-note-beamed"></i><span>TikTok</span></a>{% endif %}
+                    {% if booth.seller_viber_url %}<a href="{{ booth.seller_viber_url }}" class="social-link-chip" target="_blank" rel="noopener"><i class="bi bi-telephone-forward"></i><span>Viber</span></a>{% endif %}
+                    {% if booth.seller_telegram_url %}<a href="{{ booth.seller_telegram_url }}" class="social-link-chip" target="_blank" rel="noopener"><i class="bi bi-send"></i><span>Telegram</span></a>{% endif %}
+                    {% if booth.seller_youtube_url %}<a href="{{ booth.seller_youtube_url }}" class="social-link-chip" target="_blank" rel="noopener"><i class="bi bi-youtube"></i><span>YouTube</span></a>{% endif %}
+                    {% if booth.seller_website_url %}<a href="{{ booth.seller_website_url }}" class="social-link-chip" target="_blank" rel="noopener"><i class="bi bi-globe2"></i><span>Website</span></a>{% endif %}
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer class="bottom-nav-fixed booth-action-nav">
+        <div class="bottom-nav-pill">
+            <div class="nav-indicator"></div>
+            <a class="nav-item chat-mvp-btn {% if has_unread_chat %}chat-has-unread{% endif %}" href="{{ meet_action_url }}" data-link="{{ meet_action_url }}">
+                <i class="bi bi-chat-dots-fill"></i>
+                <span>Chat</span>
+            </a>
+            <button class="nav-item save-info-btn" type="button">
+                <i class="bi bi-download"></i>
+                <span>Save Info</span>
+            </button>
+            {% if has_video_feature %}
+            <button class="nav-item video-scroll-btn" type="button">
+                <i class="bi bi-play-circle"></i>
+                <span>Video</span>
+            </button>
+            {% endif %}
+        </div>
+    </footer>
+
+    <script>
+        function loadExternalScript(src) {
+            return new Promise((resolve, reject) => {
+                const existing = document.querySelector(`script[src="${src}"]`);
+                if (existing) {
+                    if (existing.dataset.loaded === "1") {
+                        resolve();
+                        return;
+                    }
+                    existing.addEventListener("load", () => resolve(), { once: true });
+                    existing.addEventListener("error", () => reject(new Error(`Failed to load ${src}`)), { once: true });
+                    return;
+                }
+                const tag = document.createElement("script");
+                tag.src = src;
+                tag.async = true;
+                tag.addEventListener("load", () => {
+                    tag.dataset.loaded = "1";
+                    resolve();
+                }, { once: true });
+                tag.addEventListener("error", () => reject(new Error(`Failed to load ${src}`)), { once: true });
+                document.head.appendChild(tag);
+            });
+        }
+
+        async function ensurePdfLibraries() {
+            if (window.html2canvas && window.jspdf && window.jspdf.jsPDF) {
+                return true;
+            }
+            try {
+                await loadExternalScript("https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js");
+                await loadExternalScript("https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js");
+                return Boolean(window.html2canvas && window.jspdf && window.jspdf.jsPDF);
+            } catch (err) {
+                return false;
+            }
+        }
+
+        (function ensureIconFallback() {
+            const hasFontAPI = typeof document !== 'undefined' && document.fonts && typeof document.fonts.check === 'function';
+            if (!hasFontAPI) return;
+            if (!document.fonts.check('1em "bootstrap-icons"')) {
+                document.body.classList.add('icon-fallback');
+            }
+        })();
+
+        document.querySelectorAll('.wechat-id-btn').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+                const wechatId = (btn.dataset.wechatId || '').trim();
+                if (!wechatId) return;
+                try {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        await navigator.clipboard.writeText(wechatId);
+                        alert(`WeChat ID copied: ${wechatId}`);
+                    } else {
+                        alert(`WeChat ID: ${wechatId}`);
+                    }
+                } catch (err) {
+                    alert(`WeChat ID: ${wechatId}`);
+                }
+            });
+        });
+
+        const filterButtons = document.querySelectorAll('[data-filter-group] .filter-chip');
+        const productCards = document.querySelectorAll('#productGrid [data-category]');
+        filterButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const filter = btn.dataset.filter;
+                productCards.forEach(card => {
+                    if (filter === 'all' || card.dataset.category === filter) {
+                        card.style.display = '';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        document.querySelectorAll('.share-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const url = btn.dataset.shareUrl || window.location.href;
+                if (navigator.share) {
+                    try {
+                        await navigator.share({ url });
+                        return;
+                    } catch (err) {}
+                }
+                try {
+                    await navigator.clipboard.writeText(url);
+                } catch (err) {}
+            });
+        });
+
+        const lightbox = document.createElement('div');
+        lightbox.style.cssText = 'position:fixed;inset:0;background:rgba(10,12,20,.92);display:none;align-items:center;justify-content:center;z-index:6000;padding:18px;';
+        lightbox.innerHTML = `
+            <button type="button" aria-label="Close" style="position:absolute;top:14px;right:14px;width:44px;height:44px;border:none;border-radius:12px;background:rgba(255,255,255,.2);color:#fff;font-size:22px;line-height:1;">&times;</button>
+            <img alt="Preview" style="max-width:96vw;max-height:88vh;object-fit:contain;border-radius:12px;">
+        `;
+        document.body.appendChild(lightbox);
+        const lbImg = lightbox.querySelector('img');
+        const lbClose = lightbox.querySelector('button');
+        const closeLightbox = () => { lightbox.style.display = 'none'; lbImg.src = ''; };
+        lbClose.addEventListener('click', closeLightbox);
+        lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+
+        document.querySelectorAll('.booth-shell img').forEach((img) => {
+            img.style.cursor = 'zoom-in';
+            img.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (!img.src) return;
+                lbImg.src = img.src;
+                lightbox.style.display = 'flex';
+            });
+        });
+
+        const boothItems = Array.from(document.querySelectorAll('.booth-action-nav .nav-item'));
+
+        boothItems.forEach(item => {
+            item.addEventListener('click', () => {
+                if (item.hasAttribute('disabled')) return;
+                if (item.classList.contains('save-info-btn')) return;
+            });
+        });
+
+        const videoBtn = document.querySelector('.video-scroll-btn');
+        if (videoBtn) {
+            videoBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (videoBtn.hasAttribute('disabled')) return;
+                const target = document.getElementById('booth-videos');
+                if (!target) return;
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        }
+
+        const saveInfoBtn = document.querySelector('.save-info-btn');
+        if (saveInfoBtn) {
+            saveInfoBtn.addEventListener('click', async (e) => {
+                e.preventDefault();
+                const shell = document.querySelector('.booth-shell');
+                if (!shell) return;
+
+                saveInfoBtn.disabled = true;
+                const originalHtml = saveInfoBtn.innerHTML;
+                saveInfoBtn.innerHTML = '<i class="bi bi-hourglass-split"></i><span>Saving...</span>';
+
+                try {
+                    const libsReady = await ensurePdfLibraries();
+                    if (!libsReady) {
+                        alert('Could not load PDF tools. Please try again.');
+                        return;
+                    }
+                    const canvas = await window.html2canvas(shell, {
+                        scale: 2,
+                        useCORS: true,
+                        backgroundColor: '#f7f6ff',
+                        scrollY: -window.scrollY,
+                    });
+
+                    const { jsPDF } = window.jspdf;
+                    const pdf = new jsPDF('p', 'mm', 'a4');
+                    const pageWidth = pdf.internal.pageSize.getWidth();
+                    const pageHeight = pdf.internal.pageSize.getHeight();
+                    const imgWidth = pageWidth;
+                    const imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+                    let heightLeft = imgHeight;
+                    let position = 0;
+                    const imgData = canvas.toDataURL('image/jpeg', 0.92);
+
+                    pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
+                    heightLeft -= pageHeight;
+
+                    while (heightLeft > 0) {
+                        position = heightLeft - imgHeight;
+                        pdf.addPage();
+                        pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
+                        heightLeft -= pageHeight;
+                    }
+
+                    const rawName = '{{ booth.company_name|default:"expo-booth"|escapejs }}';
+                    const safeName = (rawName || 'expo-booth').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+                    pdf.save(`${safeName || 'expo-booth'}-info.pdf`);
+                } catch (err) {
+                    console.error(err);
+                } finally {
+                    saveInfoBtn.disabled = false;
+                    saveInfoBtn.innerHTML = originalHtml;
+                }
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+from django.urls import path
+from . import views
+from django.contrib.auth import views as auth_views
+
+urlpatterns = [
+    path('', views.exhibitors, name='home'),
+    path('home/', views.home, name='home_alt'),
+    path('videos/', views.videos, name='videos'),
+    path('exhibitors/', views.exhibitors, name='exhibitors'),
+    path('products/', views.products, name='products'),
+    path('products/type/<slug:type_slug>/', views.products_by_type, name='products_by_type'),
+    path('about/', views.about_view, name='about'),
+    path('pricing/', views.exhibitor_plan_system, name='pricing'),
+
+    path('chat/', views.meet, name='chat_list'),
+    path('chat/start/<int:user_id>/', views.start_conversation, name='chat_start'),
+    path('chat/admin/message/', views.send_admin_message, name='chat_admin_message'),
+    path('chat/<int:conv_id>/', views.chat_room, name='chat_room'),
+    path('chat/send/', views.send_message, name='chat_send'),
+    path('chat/send-image/', views.send_image, name='chat_send_image'),
+    path('chat/messages/<int:conv_id>/', views.get_new_messages, name='chat_messages'),
+
+    path('profile/', views.profile_view, name='profile'),
+    path('dashboard/', views.dashboard_overview, name='dashboard'),
+    path('dashboard/overview/', views.dashboard_overview, name='dashboard_overview'),
+    path('dashboard/branding/', views.dashboard_branding, name='dashboard_branding'),
+    path('dashboard/plans/', views.dashboard_plans, name='dashboard_plans'),
+    path('dashboard/products/', views.dashboard_products, name='dashboard_products'),
+    path('dashboard/products/manage/', views.dashboard_products_manage, name='dashboard_products_manage'),
+    path('dashboard/booth/', views.digital_booth_view, name='dashboard_booth'),
+    path('dashboard/product-detail/', views.product_detail_setup_view, name='dashboard_product_detail'),
+    path('dashboard/users/', views.manage_users, name='manage_users'),
+    path('dashboard/change-level/', views.change_user_level, name='change_user_level'),
+    path('dashboard/change-expiry/', views.change_user_expiry, name='change_user_expiry'),
+
+    path('booth/toggle-like/', views.toggle_booth_like, name='toggle_booth_like'),
+    path('track/', views.track_event, name='track_event'),
+    path('register/', views.register, name='register'),
+    path('login', views.login_view, name='login'),
+    path('logout', auth_views.LogoutView.as_view(), name='logout'),
+    path('exhibitors/<int:user_id>/', views.exhibitor_detail, name='exhibitor_detail'),
+    path('products/item/<int:product_id>/', views.product_item_detail, name='product_item_detail'),
+    path('products/<int:user_id>/<int:slot>/', views.product_detail, name='product_detail'),
+
+    # Legacy routes (redirects or compatibility)
+    path('index.html', views.legacy_home, name='index_html'),
+    path('video/', views.legacy_videos, name='video_legacy'),
+    path('expo', views.legacy_exhibitors, name='expo_legacy'),
+    path('expo.html', views.legacy_exhibitors, name='expo_html'),
+    path('product', views.legacy_products, name='product_legacy'),
+    path('product.html', views.legacy_products, name='product_html'),
+    path('exhibitor-plan-system/', views.legacy_pricing, name='exhibitor_plan_system'),
+    path('meet/', views.legacy_chat_list, name='meet_legacy'),
+    path('meet/start/<int:user_id>/', views.legacy_chat_start, name='start_conversation'),
+    path('meet/chat/<int:conv_id>/', views.legacy_chat_room, name='chat_room_legacy'),
+    path('meet/send/', views.legacy_chat_send, name='send_message'),
+    path('meet/send-image/', views.legacy_chat_send_image, name='send_image'),
+    path('meet/messages/<int:conv_id>/', views.legacy_chat_messages, name='get_new_messages'),
+    path('register.html', views.legacy_register, name='register_html'),
+    path('login.html', views.legacy_login, name='login_html'),
+    path('exhibitor/detail/', views.exhibitor_detail_legacy, name='exhibitor_detail_legacy'),
+    path('product/detail/', views.product_detail_legacy, name='product_detail_legacy'),
+]

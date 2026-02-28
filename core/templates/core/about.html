@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About NDME</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+    <style>
+        .about-top {
+            padding: 14px 16px 8px;
+            text-align: center;
+        }
+
+        .about-close-btn {
+            position: fixed;
+            top: 12px;
+            left: 12px;
+            width: 44px;
+            height: 44px;
+            min-height: 44px;
+            border-radius: 50%;
+            z-index: 1200;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.5);
+        }
+
+        .about-logo-btn {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 170px;
+            min-height: 124px;
+            border: 1.5px solid var(--border-purple);
+            border-radius: 15px;
+            background: #f8f8ff;
+            color: #5a4dd8;
+            font-weight: 700;
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.5);
+        }
+
+        .logo-image-big {
+            width: auto;
+            height: auto;
+            max-width: 100%;
+            max-height: 56px;
+            object-fit: contain;
+            border-radius: 0;
+            background: transparent;
+            padding: 0;
+            display: block;
+        }
+
+        .about-logo-btn .fallback-icon {
+            font-size: 2rem;
+            line-height: 1;
+        }
+
+        .about-section-card {
+            background: #f8f8ff;
+            border-radius: 15px;
+            padding: 12px;
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.5);
+            margin-bottom: 12px;
+        }
+
+        .about-cover {
+            width: 100%;
+            height: 148px;
+            border-radius: 15px;
+            object-fit: cover;
+            margin-bottom: 10px;
+        }
+
+        .plan-feature-list {
+            padding-left: 16px;
+            margin-bottom: 0;
+        }
+
+        .about-hero {
+            background: linear-gradient(135deg, rgba(160, 112, 240, 0.16), rgba(128, 80, 240, 0.06));
+            border: 1px solid rgba(128, 80, 240, 0.2);
+        }
+
+        .about-hero h4 {
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .about-hero p {
+            margin-bottom: 0;
+            color: #5b5f6a;
+        }
+
+        .plan-card {
+            border: 1.5px solid #e8e6ff;
+            border-radius: 12px;
+            padding: 10px;
+            margin-bottom: 10px;
+            background: #ffffff;
+        }
+
+        .plan-card.popular {
+            border-color: #9a79f8;
+            box-shadow: 0 8px 24px rgba(128, 80, 240, 0.12);
+        }
+
+        .plan-badge {
+            display: inline-block;
+            font-size: 0.66rem;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 12px;
+            background: #eee9ff;
+            color: #694fe0;
+            margin-bottom: 6px;
+        }
+
+        .plan-pitch {
+            font-size: 0.8rem;
+            color: #4f5563;
+            margin: 4px 0 8px;
+        }
+
+        .plan-cta {
+            width: 100%;
+            font-size: 0.82rem;
+            font-weight: 600;
+            border-radius: 12px;
+            padding: 9px 10px;
+            margin-top: 10px;
+        }
+
+        .admin-chat-float {
+            position: fixed;
+            right: 14px;
+            top: 75%;
+            transform: translateY(-75%);
+            z-index: 1300;
+            width: 120px;
+            height: 120px;
+            min-height: 120px;
+            padding: 10px 8px;
+            border: 2px solid #2558e0;
+            border-radius: 12px;
+            background:
+                radial-gradient(circle at 50% -30%, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 55%),
+                linear-gradient(180deg, #2f69ff 0%, #1f4fd8 55%, #173ea8 100%);
+            display: inline-flex;
+            flex-direction: column;
+            gap: 8px;
+            align-items: center;
+            justify-content: center;
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.35),
+                inset 0 -8px 18px rgba(5, 18, 63, 0.32),
+                0 0 14px rgba(44, 114, 255, 0.45),
+                0 6px 18px rgba(16, 24, 52, 0.35);
+            color: #ffffff;
+            font-size: 0.78rem;
+            font-weight: 700;
+            line-height: 1.1;
+            text-align: center;
+            position: fixed;
+            overflow: hidden;
+            isolation: isolate;
+            animation: visit-booth-pulse 2.4s ease-in-out infinite;
+        }
+
+        .admin-chat-float i {
+            display: block;
+            width: 100%;
+            font-size: 1.9rem;
+            line-height: 1;
+            animation: visit-booth-arrow 1.4s ease-in-out infinite;
+        }
+
+        .admin-chat-float span {
+            display: block;
+            width: 100%;
+        }
+
+        .admin-chat-float:hover,
+        .admin-chat-float:focus-visible,
+        .admin-chat-float:active {
+            background:
+                radial-gradient(circle at 50% -30%, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 55%),
+                linear-gradient(180deg, #2f69ff 0%, #1f4fd8 55%, #173ea8 100%);
+            border-color: #2558e0;
+            outline: none;
+            color: #ffffff;
+        }
+
+        .admin-chat-float::before {
+            content: "";
+            position: absolute;
+            top: -70%;
+            left: -24%;
+            width: 34%;
+            height: 240%;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(196, 235, 255, 0.95), rgba(255, 255, 255, 0));
+            transform: rotate(22deg);
+            filter: blur(1px);
+            opacity: 0.85;
+            animation: visit-booth-electric 2.1s linear infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .admin-chat-float > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        @keyframes visit-booth-pulse {
+            0%, 100% { transform: translateY(-75%) scale(1); }
+            50% { transform: translateY(-75%) scale(1.03); }
+        }
+
+        @keyframes visit-booth-arrow {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(4px); }
+        }
+
+        @keyframes visit-booth-electric {
+            0% { left: -26%; opacity: 0; }
+            15% { opacity: 0.9; }
+            55% { opacity: 0.8; }
+            100% { left: 118%; opacity: 0; }
+        }
+
+        .admin-contact-modal {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2500;
+            background: rgba(22, 16, 38, 0.55);
+            padding: 16px;
+        }
+
+        .admin-contact-modal.show {
+            display: flex;
+        }
+
+        .admin-contact-wrap {
+            position: relative;
+            width: min(360px, 94vw);
+        }
+
+        .admin-contact-sheet {
+            width: 100%;
+            background: #f8f8ff;
+            border: 1.5px solid rgba(146, 136, 248, 0.35);
+            border-radius: 12px;
+            padding: 14px;
+            box-shadow: 0 12px 26px rgba(255, 255, 255, 0.5);
+        }
+
+        .admin-contact-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #2b2168;
+            margin-bottom: 4px;
+        }
+
+        .admin-contact-number {
+            font-size: 0.88rem;
+            color: #5b5f6a;
+            margin-bottom: 12px;
+        }
+
+        .admin-contact-actions {
+            display: grid;
+            gap: 8px;
+        }
+
+        .admin-contact-action {
+            width: 100%;
+            min-height: 44px;
+            border-radius: 12px;
+            border: 1.5px solid rgba(146, 136, 248, 0.35);
+            background: #ffffff;
+            color: #2f2f3d;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .admin-contact-action.primary {
+            background: linear-gradient(135deg, #b088f8 0%, #8850f8 100%);
+            color: #ffffff;
+            border-color: rgba(136, 80, 248, 0.55);
+        }
+
+        .admin-contact-close {
+            position: absolute;
+            top: -14px;
+            left: -14px;
+            width: 34px;
+            height: 34px;
+            min-height: 34px;
+            border-radius: 10px;
+            border: 1.5px solid rgba(146, 136, 248, 0.35);
+            background: #f8f8ff;
+            color: #4f5563;
+            font-size: 1.2rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+        }
+    </style>
+    <link rel="icon" href="{% static 'core/favv.png' %}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'core/favv.png' %}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'core/apple-touch-icon.png' %}">
+</head>
+<body>
+    <div class="app-container has-bottom-nav">
+        <button class="btn btn-light about-close-btn" type="button" onclick="window.location.href='/'" aria-label="Close">
+            <i class="bi bi-x-lg"></i>
+        </button>
+        <div class="about-top"><a class="logo-box" href="{% url 'about' %}"><img src="{% static 'core/logo.png' %}" alt="Logo" class="logo-image-big"></a></div>
+
+        <main class="content-area px-3 pb-5">
+            <div class="about-section-card about-hero mt-1">
+                <h4>Sell to Myanmar Solar Buyers with Confidence</h4>
+                <p>NDME gives you one mobile-first platform to run your digital booth, manage inquiries, chat with buyers, showcase products, and collect high-intent leads.</p>
+            </div>
+            <div class="about-section-card mt-1">
+                {% if site_content.about_us_image %}
+                <img class="about-cover" src="{{ site_content.about_us_image.url }}" alt="About Us">
+                {% else %}
+                <img class="about-cover" src="https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=1200&q=80" alt="About Us">
+                {% endif %}
+                <h5 class="fw-bold mb-2">About NDME</h5>
+                <p class="small text-muted mb-0">{{ site_content.about_us|default:"NDME is a results-driven digital marketplace that connects solar brands, installers, EPC teams, and serious buyers in one focused ecosystem." }}</p>
+            </div>
+            <div class="about-section-card">
+                {% if site_content.what_is_solar_expo_image %}
+                <img class="about-cover" src="{{ site_content.what_is_solar_expo_image.url }}" alt="What NDME Does">
+                {% else %}
+                <img class="about-cover" src="https://images.unsplash.com/photo-1559302504-64aae6ca6b6d?auto=format&fit=crop&w=1200&q=80" alt="What NDME Does">
+                {% endif %}
+                <h5 class="fw-bold mb-2">What NDME Does</h5>
+                <p class="small text-muted mb-0">{{ site_content.what_is_solar_expo|default:"NDME provides your digital booth, lead form, chat inbox, product catalog, and trust-building company profile in one mobile-first workflow." }}</p>
+            </div>
+            <div class="about-section-card">
+                {% if site_content.why_choose_us_image %}
+                <img class="about-cover" src="{{ site_content.why_choose_us_image.url }}" alt="Why NDME">
+                {% else %}
+                <img class="about-cover" src="https://images.unsplash.com/photo-1497436072909-60f360e1d4b1?auto=format&fit=crop&w=1200&q=80" alt="Why NDME">
+                {% endif %}
+                <h5 class="fw-bold mb-2">Why NDME</h5>
+                <p class="small text-muted mb-0">{{ site_content.why_choose_us|default:"NDME is built for conversion: faster qualified inquiries, direct buyer contact, stronger brand visibility, and clear growth paths as you upgrade plans." }}</p>
+            </div>
+            <div class="about-section-card">
+                {% if site_content.our_plans_image %}
+                <img class="about-cover" src="{{ site_content.our_plans_image.url }}" alt="Our Plans">
+                {% else %}
+                <img class="about-cover" src="https://images.unsplash.com/photo-1466611653911-95081537e5b7?auto=format&fit=crop&w=1200&q=80" alt="Our Plans">
+                {% endif %}
+                <h5 class="fw-bold mb-2">Choose Your Growth Plan</h5>
+                <p class="small text-muted mb-2">Start lean with Basic, then scale to Standard and Premium as your lead volume and revenue grow.</p>
+                {% for p in plans %}
+                <div class="plan-card {% if p.key == 'premium' %}popular{% endif %}">
+                    {% if p.key == 'premium' %}<span class="plan-badge">MOST POPULAR</span>{% endif %}
+                    <div class="d-flex justify-content-between align-items-center">
+                        <strong>{{ p.display_name }}</strong>
+                        <span class="small text-primary fw-semibold">{{ p.price_label }}</span>
+                    </div>
+                    <div class="small text-muted">Duration: {{ p.duration_months }} month{% if p.duration_months != 1 %}s{% endif %}</div>
+                    <p class="plan-pitch">
+                        {% if p.key == 'basic' %}
+                        All core tools required to launch and validate your first digital booth.
+                        {% elif p.key == 'standard' %}
+                        Add direct chat, gallery, and one intro video to build trust and improve conversion.
+                        {% elif p.key == 'premium' %}
+                        Strengthen brand authority with verification, analytics, and priority placement.
+                        {% else %}
+                        Scale faster with top sponsored exposure and enterprise-grade lead visibility.
+                        {% endif %}
+                    </p>
+                    <ul class="small plan-feature-list">
+                        {% for f in p.features %}
+                        <li>{{ f }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="about-section-card">
+                <h5 class="fw-bold mb-2">Our Vision</h5>
+                <p class="small text-muted mb-0">{{ site_content.our_vision|default:"To become the most trusted digital growth ecosystem for clean energy suppliers and buyers in Myanmar." }}</p>
+            </div>
+            <div class="about-section-card">
+                <h5 class="fw-bold mb-2">Our Mission</h5>
+                <p class="small text-muted mb-0">{{ site_content.our_mission|default:"To help every solar business launch a conversion-ready storefront and turn inquiry into order faster." }}</p>
+            </div>
+            <div class="about-section-card mb-5">
+                <h5 class="fw-bold mb-2">Get In Touch</h5>
+                <p class="small text-muted mb-0">{{ site_content.get_in_touch|default:"Need help choosing a plan? Contact our support team for fast onboarding and setup guidance." }}</p>
+            </div>
+        </main>
+
+        <button
+            type="button"
+            class="btn btn-primary admin-chat-float"
+            id="adminChatFloatBtn"
+            title="Contact to admin"
+            aria-label="Contact to admin"
+        >
+            <i class="bi bi-person-lines-fill"></i>
+            <span>Contact to admin</span>
+        </button>
+
+        <div class="admin-contact-modal" id="adminContactModal" aria-hidden="true">
+            <div class="admin-contact-wrap">
+                <button type="button" class="admin-contact-close" id="adminContactCloseBtn" aria-label="Close">&times;</button>
+                <div class="admin-contact-sheet">
+                    <div class="admin-contact-title">Contact to admin</div>
+                    <div class="admin-contact-number">09778589398</div>
+                    <div class="admin-contact-actions">
+                        <a class="admin-contact-action primary" href="tel:09778589398">
+                            <i class="bi bi-telephone-fill"></i>
+                            <span>Call 09778589398</span>
+                        </a>
+                        <a class="admin-contact-action" href="viber://chat?number=%2B959778589398">
+                            <i class="bi bi-telephone-forward"></i>
+                            <span>Open Viber</span>
+                        </a>
+                        <a class="admin-contact-action" href="tg://resolve?phone=959778589398">
+                            <i class="bi bi-send"></i>
+                            <span>Open Telegram</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="bottom-nav-fixed">
+            <div class="bottom-nav-pill">
+                <div class="nav-indicator"></div>
+                <button class="nav-item" data-link="{% url 'videos' %}">
+                    <i class="bi bi-play-circle-fill"></i>
+                    <span>Videos</span>
+                </button>
+                <button class="nav-item" data-link="{% url 'exhibitors' %}">
+                    <i class="bi bi-buildings-fill"></i>
+                    <span>Exhibitors</span>
+                </button>
+                <button class="nav-item" data-link="{% url 'products' %}">
+                    <i class="bi bi-box-seam-fill"></i>
+                    <span>Products</span>
+                </button>
+                {% if user.is_authenticated %}
+                <button class="nav-item {% if has_unread_chat %}chat-has-unread{% endif %}" data-link="{% url 'chat_list' %}">
+                    <i class="bi bi-chat-dots-fill"></i>
+                    <span>Chat</span>
+                </button>
+                {% endif %}
+            </div>
+        </footer>
+    </div>
+    <script src="{% static 'core/script.js' %}"></script>
+    <script>
+        const adminChatBtn = document.getElementById('adminChatFloatBtn');
+        const adminContactModal = document.getElementById('adminContactModal');
+        const adminContactCloseBtn = document.getElementById('adminContactCloseBtn');
+        if (adminChatBtn) {
+            adminChatBtn.addEventListener('click', () => {
+                if (!adminContactModal) return;
+                adminContactModal.classList.add('show');
+                adminContactModal.setAttribute('aria-hidden', 'false');
+            });
+        }
+
+        if (adminContactCloseBtn) {
+            adminContactCloseBtn.addEventListener('click', () => {
+                if (!adminContactModal) return;
+                adminContactModal.classList.remove('show');
+                adminContactModal.setAttribute('aria-hidden', 'true');
+            });
+        }
+
+        if (adminContactModal) {
+            adminContactModal.addEventListener('click', (e) => {
+                if (e.target !== adminContactModal) return;
+                adminContactModal.classList.remove('show');
+                adminContactModal.setAttribute('aria-hidden', 'true');
+            });
+        }
+    </script>
+</body>
+</html>

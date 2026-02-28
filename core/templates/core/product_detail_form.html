@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Detail Setup</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+    <link rel="icon" href="{% static 'core/favv.png' %}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'core/favv.png' %}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'core/apple-touch-icon.png' %}">
+</head>
+<body>
+    <div class="app-container has-bottom-nav">
+        <header class="top-nav">
+            <a class="logo-box" href="{% url 'about' %}"><img src="{% static 'core/logo.png' %}" alt="Logo" class="logo-image"></a>
+            <button class="btn btn-outline-primary" onclick="window.location.href='{% url 'dashboard' %}'">Dashboard</button>
+        </header>
+
+        <main class="content-area px-3 pb-5">
+            <div class="pt-3 pb-2">
+                <h5 class="fw-bold mb-1">Product Detail Setup Form</h5>
+                <p class="text-muted small mb-0">This form controls all data on `/products/&lt;user_id&gt;/&lt;slot&gt;/`.</p>
+            </div>
+
+            {% if messages %}
+            {% for message in messages %}
+            <div class="alert {% if message.tags == 'error' %}alert-danger{% elif message.tags == 'success' %}alert-success{% else %}alert-info{% endif %} py-2 px-3 small" role="alert">
+                {{ message }}
+            </div>
+            {% endfor %}
+            {% endif %}
+
+            <form method="post" enctype="multipart/form-data" class="bg-white p-3 shadow-sm rounded-4 mb-3">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Hero Image</label>
+                    <input type="file" name="product_detail_hero" class="form-control" accept="image/*">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Product Title</label>
+                    <input type="text" name="product_detail_title" class="form-control" value="{{ booth.product_detail_title }}">
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label class="form-label fw-semibold small">Price</label>
+                        <input type="text" name="product_detail_price" class="form-control" value="{{ booth.product_detail_price }}">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label fw-semibold small">Price Unit</label>
+                        <input type="text" name="product_detail_price_unit" class="form-control" value="{{ booth.product_detail_price_unit }}">
+                    </div>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label class="form-label fw-semibold small">Stock Label</label>
+                        <input type="text" name="product_detail_stock_label" class="form-control" value="{{ booth.product_detail_stock_label }}">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label fw-semibold small">Rating</label>
+                        <input type="text" name="product_detail_rating" class="form-control" value="{{ booth.product_detail_rating }}">
+                    </div>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label class="form-label fw-semibold small">Size Spec</label>
+                        <input type="text" name="product_detail_size" class="form-control" value="{{ booth.product_detail_size }}">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label fw-semibold small">Weight Spec</label>
+                        <input type="text" name="product_detail_weight" class="form-control" value="{{ booth.product_detail_weight }}">
+                    </div>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label class="form-label fw-semibold small">Color 1 (hex)</label>
+                        <input type="text" name="product_detail_color_1" class="form-control" value="{{ booth.product_detail_color_1 }}" placeholder="#333333">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label fw-semibold small">Color 2 (hex)</label>
+                        <input type="text" name="product_detail_color_2" class="form-control" value="{{ booth.product_detail_color_2 }}" placeholder="#C0C0C0">
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Product Detail Description</label>
+                    <textarea name="product_detail_description" class="form-control" rows="3">{{ booth.product_detail_description }}</textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Note</label>
+                    <textarea name="product_detail_note" class="form-control" rows="2">{{ booth.product_detail_note }}</textarea>
+                </div>
+
+                <div class="mb-2">
+                    <h6 class="fw-bold small mb-0">Seller Info</h6>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Company Name</label>
+                    <input type="text" name="seller_company_name" class="form-control" value="{{ booth.seller_company_name }}">
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label class="form-label fw-semibold small">City</label>
+                        <input type="text" name="seller_city" class="form-control" value="{{ booth.seller_city }}">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label fw-semibold small">Phone</label>
+                        <input type="text" name="seller_phone" class="form-control" value="{{ booth.seller_phone }}">
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Address</label>
+                    <input type="text" name="seller_address" class="form-control" value="{{ booth.seller_address }}">
+                </div>
+                <div class="row g-2 mb-4">
+                    <div class="col-4">
+                        <label class="form-label fw-semibold small">Facebook URL</label>
+                        <input type="url" name="seller_facebook_url" class="form-control" value="{{ booth.seller_facebook_url }}">
+                    </div>
+                    <div class="col-4">
+                        <label class="form-label fw-semibold small">Messenger URL</label>
+                        <input type="url" name="seller_messenger_url" class="form-control" value="{{ booth.seller_messenger_url }}">
+                    </div>
+                    <div class="col-4">
+                        <label class="form-label fw-semibold small">WeChat Account ID</label>
+                        <input type="text" name="seller_whatsapp_url" class="form-control" placeholder="your_wechat_id" value="{{ booth.seller_whatsapp_url }}">
+                    </div>
+                </div>
+
+                <button class="btn btn-primary w-100 mb-2">Save Product Detail Data</button>
+                <a href="{% url 'product_detail' user.id 1 %}" class="btn btn-outline-primary w-100">Preview Product Detail Page</a>
+            </form>
+        </main>
+
+        <footer class="bottom-nav-fixed">
+            <div class="bottom-nav-pill">
+                <div class="nav-indicator"></div>
+                <button class="nav-item" data-link="{% url 'videos' %}">
+                    <i class="bi bi-play-circle-fill"></i>
+                    <span>Videos</span>
+                </button>
+                <button class="nav-item" data-link="{% url 'exhibitors' %}">
+                    <i class="bi bi-buildings-fill"></i>
+                    <span>Exhibitors</span>
+                </button>
+                <button class="nav-item active" data-link="{% url 'products' %}">
+                    <i class="bi bi-box-seam-fill"></i>
+                    <span>Products</span>
+                </button>
+                {% if user.is_authenticated %}
+                <button class="nav-item {% if has_unread_chat %}chat-has-unread{% endif %}" data-link="{% url 'chat_list' %}">
+                    <i class="bi bi-chat-dots-fill"></i>
+                    <span>Chat</span>
+                </button>
+                {% endif %}
+            </div>
+        </footer>
+    </div>
+    <script src="{% static 'core/script.js' %}"></script>
+</body>
+</html>

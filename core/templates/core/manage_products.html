@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Products</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+    <link rel="icon" href="{% static 'core/favv.png' %}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'core/favv.png' %}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'core/apple-touch-icon.png' %}">
+</head>
+<body>
+<button class="btn btn-light x-close-btn" type="button" onclick="if (window.history.length > 1) { history.back(); } else { window.location.href='{% url 'dashboard' %}'; }" aria-label="Close">
+    <i class="bi bi-x-lg"></i>
+</button>
+<div class="app-container has-bottom-nav">
+    <header class="top-nav"></header>
+
+    <main class="content-area px-3 pb-5">
+        <div class="mb-3">
+            <h5 class="mb-0 fw-bold">Manage Products</h5>
+        </div>
+
+        <div class="alert alert-light border shadow-sm mb-3">
+            <div class="small">Product limit: <strong>{% if product_limit %}{{ product_limit }}{% else %}Unlimited{% endif %}</strong></div>
+            <div class="small">Image limit per product: <strong>{% if image_limit %}{{ image_limit }}{% else %}Unlimited{% endif %}</strong></div>
+            <div class="small">Video limit per product: <strong>{% if video_limit %}{{ video_limit }}{% else %}Unlimited{% endif %}</strong></div>
+        </div>
+
+        <form method="post" enctype="multipart/form-data" class="video-card mb-4">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="create_product">
+            <div class="mb-2">
+                <label class="form-label small fw-semibold">Product Type</label>
+                <select name="product_type" class="form-select" required>
+                    <option value="">Select type</option>
+                    {% for t in product_types %}
+                    <option value="{{ t.id }}">{{ t.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="mb-2">
+                <label class="form-label small fw-semibold">Product Name</label>
+                <input type="text" name="product_name" class="form-control" required>
+            </div>
+            <div class="mb-2">
+                <label class="form-label small fw-semibold">Price</label>
+                <input type="text" name="product_price" class="form-control">
+            </div>
+            <div class="mb-2">
+                <label class="form-label small fw-semibold">Description</label>
+                <textarea name="product_description" class="form-control" rows="3"></textarea>
+            </div>
+            <div class="mb-2">
+                <label class="form-label small fw-semibold">Warranty Time</label>
+                <input type="text" name="warranty_time" class="form-control" required>
+            </div>
+            <div class="mb-2">
+                <label class="form-label small fw-semibold">Warranty How</label>
+                <textarea name="warranty_how" class="form-control" rows="2" required></textarea>
+            </div>
+            <div class="mb-2">
+                <label class="form-label small fw-semibold">Made In</label>
+                <input type="text" name="made_in" class="form-control" required>
+            </div>
+            <div class="mb-2">
+                <label class="form-label small fw-semibold">Key Attributes</label>
+                <textarea name="key_attributes" class="form-control" rows="2" required></textarea>
+            </div>
+            <div class="mb-2">
+                <label class="form-label small fw-semibold">Reviews (Text)</label>
+                <textarea name="reviews" class="form-control" rows="2" required></textarea>
+            </div>
+            <div class="mb-2">
+                <label class="form-label small fw-semibold">Product Information</label>
+                <textarea name="product_information" class="form-control" rows="3" required></textarea>
+            </div>
+            <div class="mb-2">
+                <label class="form-label small fw-semibold">Product Images</label>
+                <input type="file" name="product_images" class="form-control" accept="image/*" multiple>
+            </div>
+            <div class="mb-2">
+                <label class="form-label small fw-semibold">Product Video Files</label>
+                <input type="file" name="product_video_files" class="form-control" accept="video/*" multiple>
+            </div>
+            <div class="mb-3">
+                <label class="form-label small fw-semibold">Product Video Links (one per line)</label>
+                <textarea name="product_video_links" class="form-control" rows="2"></textarea>
+            </div>
+            <button class="btn btn-primary w-100">Create Product</button>
+        </form>
+
+        <div class="fw-semibold mb-2">Your Products</div>
+        <div class="table-responsive video-card p-0">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Name</th>
+                        <th>Type</th>
+                        <th>Price</th>
+                        <th>Images</th>
+                        <th>Videos</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for p in products %}
+                    <tr>
+                        <td class="fw-semibold">{{ p.name }}</td>
+                        <td>{{ p.product_type.name|default:"Type" }}</td>
+                        <td>{{ p.price|default:"" }}</td>
+                        <td>{{ p.image_count }}</td>
+                        <td>{{ p.video_count }}</td>
+                        <td>
+                            {% if p.is_active %}
+                            <span class="badge text-bg-success">Active</span>
+                            {% else %}
+                            <span class="badge text-bg-secondary">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <button class="btn btn-outline-primary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#edit-{{ p.id }}">Edit</button>
+                            <form method="post" class="d-inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="toggle_active">
+                                <input type="hidden" name="product_id" value="{{ p.id }}">
+                                <button class="btn btn-outline-secondary btn-sm">{% if p.is_active %}Deactivate{% else %}Activate{% endif %}</button>
+                            </form>
+                            <form method="post" class="d-inline" onsubmit="return confirm('Delete this product?');">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="delete_product">
+                                <input type="hidden" name="product_id" value="{{ p.id }}">
+                                <button class="btn btn-outline-danger btn-sm">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr class="collapse" id="edit-{{ p.id }}">
+                        <td colspan="7">
+                            <form method="post" enctype="multipart/form-data" class="p-2">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="update_product">
+                                <input type="hidden" name="product_id" value="{{ p.id }}">
+                                <div class="row g-2">
+                                    <div class="col-12 col-md-3">
+                                        <label class="form-label small fw-semibold">Type</label>
+                                        <select name="product_type" class="form-select" required>
+                                            {% for t in product_types %}
+                                            <option value="{{ t.id }}" {% if p.product_type_id == t.id %}selected{% endif %}>{{ t.name }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="col-12 col-md-3">
+                                        <label class="form-label small fw-semibold">Name</label>
+                                        <input type="text" name="product_name" class="form-control" value="{{ p.name }}" required>
+                                    </div>
+                                    <div class="col-12 col-md-2">
+                                        <label class="form-label small fw-semibold">Price</label>
+                                        <input type="text" name="product_price" class="form-control" value="{{ p.price }}">
+                                    </div>
+                                    <div class="col-12 col-md-4">
+                                        <label class="form-label small fw-semibold">Description</label>
+                                        <input type="text" name="product_description" class="form-control" value="{{ p.description }}">
+                                    </div>
+                                    <div class="col-12 col-md-4">
+                                        <label class="form-label small fw-semibold">Warranty Time</label>
+                                        <input type="text" name="warranty_time" class="form-control" value="{{ p.warranty_time }}" required>
+                                    </div>
+                                    <div class="col-12 col-md-4">
+                                        <label class="form-label small fw-semibold">Made In</label>
+                                        <input type="text" name="made_in" class="form-control" value="{{ p.made_in }}" required>
+                                    </div>
+                                    <div class="col-12 col-md-4">
+                                        <label class="form-label small fw-semibold">Warranty How</label>
+                                        <textarea name="warranty_how" class="form-control" rows="2" required>{{ p.warranty_how }}</textarea>
+                                    </div>
+                                    <div class="col-12 col-md-6">
+                                        <label class="form-label small fw-semibold">Key Attributes</label>
+                                        <textarea name="key_attributes" class="form-control" rows="2" required>{{ p.key_attributes }}</textarea>
+                                    </div>
+                                    <div class="col-12 col-md-6">
+                                        <label class="form-label small fw-semibold">Reviews (Text)</label>
+                                        <textarea name="reviews" class="form-control" rows="2" required>{{ p.reviews }}</textarea>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label small fw-semibold">Product Information</label>
+                                        <textarea name="product_information" class="form-control" rows="3" required>{{ p.product_information }}</textarea>
+                                    </div>
+                                    <div class="col-12 col-md-4">
+                                        <label class="form-label small fw-semibold">Add Images</label>
+                                        <input type="file" name="product_images" class="form-control" accept="image/*" multiple>
+                                    </div>
+                                    <div class="col-12 col-md-4">
+                                        <label class="form-label small fw-semibold">Add Video Files</label>
+                                        <input type="file" name="product_video_files" class="form-control" accept="video/*" multiple>
+                                    </div>
+                                    <div class="col-12 col-md-4">
+                                        <label class="form-label small fw-semibold">Add Video Links</label>
+                                        <textarea name="product_video_links" class="form-control" rows="1"></textarea>
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="clear_media" value="1" id="clear-{{ p.id }}">
+                                            <label class="form-check-label small" for="clear-{{ p.id }}">Clear all existing media before adding new</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-2 text-end">
+                                    <button class="btn btn-primary btn-sm">Save Changes</button>
+                                </div>
+                            </form>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted">No products yet.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <footer class="bottom-nav-fixed">
+        <div class="bottom-nav-pill">
+            <div class="nav-indicator"></div>
+            <button class="nav-item" data-link="{% url 'videos' %}">
+                <i class="bi bi-play-circle-fill"></i>
+                <span>Videos</span>
+            </button>
+            <button class="nav-item" data-link="{% url 'exhibitors' %}">
+                <i class="bi bi-buildings-fill"></i>
+                <span>Exhibitors</span>
+            </button>
+            <button class="nav-item active" data-link="{% url 'products' %}">
+                <i class="bi bi-box-seam-fill"></i>
+                <span>Products</span>
+            </button>
+            {% if user.is_authenticated %}
+            <button class="nav-item {% if has_unread_chat %}chat-has-unread{% endif %}" data-link="{% url 'chat_list' %}">
+                <i class="bi bi-chat-dots-fill"></i>
+                <span>Chat</span>
+            </button>
+            {% endif %}
+        </div>
+    </footer>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{% static 'core/script.js' %}"></script>
+{% if messages %}
+<script>
+    (function () {
+        const host = document.createElement('div');
+        host.style.position = 'fixed';
+        host.style.left = '50%';
+        host.style.bottom = '95px';
+        host.style.transform = 'translateX(-50%)';
+        host.style.zIndex = '9999';
+        host.style.display = 'grid';
+        host.style.gap = '8px';
+        host.style.width = 'min(92vw, 440px)';
+        document.body.appendChild(host);
+
+        const msgs = [
+            {% for message in messages %}
+            { text: "{{ message|escapejs }}", level: "{{ message.tags|default:'info'|escapejs }}" },
+            {% endfor %}
+        ];
+
+        const bgByLevel = {
+            success: 'linear-gradient(135deg,#2f69ff 0%,#1f4fd8 55%,#173ea8 100%)',
+            error: 'linear-gradient(135deg,#ff6b6b 0%,#ef4444 100%)',
+            warning: 'linear-gradient(135deg,#ffb703 0%,#fb8500 100%)',
+            info: 'linear-gradient(135deg,#2f69ff 0%,#1f4fd8 55%,#173ea8 100%)'
+        };
+
+        msgs.forEach((m, idx) => {
+            const t = document.createElement('div');
+            t.textContent = m.text;
+            t.style.color = '#fff';
+            t.style.fontWeight = '700';
+            t.style.fontSize = '0.9rem';
+            t.style.padding = '10px 14px';
+            t.style.borderRadius = '12px';
+            t.style.border = '1.5px solid rgba(255,255,255,.45)';
+            t.style.boxShadow = '0 6px 18px rgba(16,24,52,.35)';
+            t.style.background = bgByLevel[m.level] || bgByLevel.info;
+            t.style.opacity = '0';
+            t.style.transition = 'opacity .2s ease';
+            host.appendChild(t);
+            requestAnimationFrame(() => { t.style.opacity = '1'; });
+            setTimeout(() => {
+                t.style.opacity = '0';
+                setTimeout(() => t.remove(), 260);
+            }, 2800 + idx * 250);
+        });
+    })();
+</script>
+{% endif %}
+</body>
+</html>

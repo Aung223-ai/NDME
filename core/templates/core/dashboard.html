@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NDME - Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+    <style>
+        .dash-greeting {
+            padding: 20px 0 10px;
+        }
+
+        .dash-greeting h4 {
+            font-weight: 700;
+            color: #222;
+        }
+
+        .dash-greeting p {
+            color: #999;
+            font-size: 0.9rem;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: #f8f8ff;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            right: -20px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            opacity: 0.1;
+        }
+
+        .stat-card.purple::before {
+            background: #A078F8;
+        }
+
+        .stat-card.blue::before {
+            background: #2196F3;
+        }
+
+        .stat-card.green::before {
+            background: #4CAF50;
+        }
+
+        .stat-card.orange::before {
+            background: #FF9800;
+        }
+
+        .stat-card .stat-icon {
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+        }
+
+        .stat-card.purple .stat-icon {
+            color: #A078F8;
+        }
+
+        .stat-card.blue .stat-icon {
+            color: #2196F3;
+        }
+
+        .stat-card.green .stat-icon {
+            color: #4CAF50;
+        }
+
+        .stat-card.orange .stat-icon {
+            color: #FF9800;
+        }
+
+        .stat-card .stat-number {
+            font-weight: 700;
+            font-size: 1.6rem;
+            color: #222;
+            line-height: 1;
+        }
+
+        .stat-card .stat-label {
+            font-size: 0.78rem;
+            color: #999;
+            margin-top: 4px;
+        }
+
+        .section-title {
+            font-weight: 700;
+            font-size: 1rem;
+            color: #333;
+            margin-bottom: 14px;
+        }
+
+        .user-list-card {
+            background: #f8f8ff;
+            border-radius: 15px;
+            padding: 4px 16px;
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.5);
+            margin-bottom: 20px;
+        }
+
+        .user-list-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+
+        .user-list-item:last-child {
+            border-bottom: none;
+        }
+
+        .user-list-item .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .user-list-item .user-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #333;
+        }
+
+        .user-list-item .user-meta {
+            font-size: 0.75rem;
+            color: #999;
+        }
+
+        .user-list-item .user-role-tag {
+            margin-left: auto;
+            font-size: 0.7rem;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .tag-admin {
+            background: #ede7f6;
+            color: #5e35b1;
+        }
+
+        .tag-visitor {
+            background: #e0f7fa;
+            color: #00838f;
+        }
+
+        .quick-links {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .quick-link-card {
+            background: #f8f8ff;
+            border-radius: 15px;
+            padding: 16px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            transition: all 0.25s;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .quick-link-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.5);
+        }
+
+        .quick-link-card i {
+            font-size: 1.5rem;
+            margin-bottom: 6px;
+        }
+
+        .quick-link-card span {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .brand-form-card {
+            background: #f8f8ff;
+            border-radius: 15px;
+            padding: 14px;
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.5);
+            margin-bottom: 20px;
+        }
+
+        .brand-preview {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border: 1px dashed #ddd;
+            border-radius: 15px;
+            font-size: 0.82rem;
+            color: #666;
+            margin-top: 8px;
+        }
+
+        .brand-preview img {
+            width: 20px;
+            height: 20px;
+            border-radius: 15px;
+            object-fit: cover;
+        }
+    </style>
+    <link rel="icon" href="{% static 'core/favv.png' %}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'core/favv.png' %}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'core/apple-touch-icon.png' %}">
+</head>
+
+<body>
+    <div class="app-container has-bottom-nav">
+        <header class="top-nav">
+            <a class="logo-box" href="{% url 'about' %}"><img src="{% static 'core/logo.png' %}" alt="Logo" class="logo-image"></a>
+            <div class="d-flex align-items-center gap-2">
+                <button class="btn shadow-sm p-0 rounded-circle profile-btn"
+                    style="width: 40px; height: 40px; overflow: hidden;"
+                    onclick="window.location.href='{% url 'profile' %}'">
+                    <i class="bi bi-person-fill profile-btn-icon"></i>
+                </button>
+            </div>
+        </header>
+
+        <main class="content-area px-3 pb-5">
+            <!-- Greeting -->
+            <div class="dash-greeting">
+                <h4>Hello, {{ user.username }} 👋</h4>
+                {% if is_admin_dashboard %}
+                <p>Here's your admin dashboard overview.</p>
+                {% else %}
+                <p>Your approved plan and available features are shown below.</p>
+                {% endif %}
+            </div>
+
+            {% if messages %}
+            {% for message in messages %}
+            <div class="alert alert-success py-2 px-3 small" role="alert">{{ message }}</div>
+            {% endfor %}
+            {% endif %}
+
+            {% if is_admin_dashboard %}
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <a href="{% url 'dashboard_overview' %}" class="btn btn-outline-primary btn-sm {% if admin_section == 'overview' %}active{% endif %}">Overview</a>
+                <a href="{% url 'dashboard_branding' %}" class="btn btn-outline-primary btn-sm {% if admin_section == 'branding' %}active{% endif %}">Branding</a>
+                <a href="{% url 'dashboard_plans' %}" class="btn btn-outline-primary btn-sm {% if admin_section == 'plans' %}active{% endif %}">Plans</a>
+                <a href="{% url 'dashboard_products' %}" class="btn btn-outline-primary btn-sm {% if admin_section == 'products' %}active{% endif %}">Products</a>
+                <a href="{% url 'manage_users' %}" class="btn btn-outline-primary btn-sm">Users</a>
+            </div>
+
+            {% if admin_section == 'overview' %}
+            <!-- Stats Grid -->
+            <div class="stat-grid">
+                <div class="stat-card purple">
+                    <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+                    <div class="stat-number">{{ total_users }}</div>
+                    <div class="stat-label">Total Users</div>
+                </div>
+                <div class="stat-card blue">
+                    <div class="stat-icon"><i class="bi bi-person-fill"></i></div>
+                    <div class="stat-number">{{ total_visitors }}</div>
+                    <div class="stat-label">Visitors</div>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-icon"><i class="bi bi-chat-dots-fill"></i></div>
+                    <div class="stat-number">{{ total_conversations }}</div>
+                    <div class="stat-label">Conversations</div>
+                </div>
+                <div class="stat-card orange">
+                    <div class="stat-icon"><i class="bi bi-chat-left-text-fill"></i></div>
+                    <div class="stat-number">{{ total_messages }}</div>
+                    <div class="stat-label">Messages</div>
+                </div>
+            </div>
+
+            <!-- Level Distribution -->
+            <h6 class="section-title">Account Levels</h6>
+            <div class="stat-grid" style="margin-bottom: 24px;">
+                <div class="stat-card" style="border-left: 3px solid #4CAF50;">
+                    <div class="stat-number" style="font-size: 1.3rem;">🌱 {{ level_stats.basic }}</div>
+                    <div class="stat-label">Basic Booth</div>
+                </div>
+                <div class="stat-card" style="border-left: 3px solid #FF9800;">
+                    <div class="stat-number" style="font-size: 1.3rem;">⚡ {{ level_stats.standard }}</div>
+                    <div class="stat-label">Standard Booth</div>
+                </div>
+                <div class="stat-card" style="border-left: 3px solid #A078F8;">
+                    <div class="stat-number" style="font-size: 1.3rem;">🚀 {{ level_stats.premium }}</div>
+                    <div class="stat-label">Premium Booth</div>
+                </div>
+                <div class="stat-card" style="border-left: 3px solid #FFD700;">
+                    <div class="stat-number" style="font-size: 1.3rem;">👑 {{ level_stats.platinum }}</div>
+                    <div class="stat-label">Platinum Partner</div>
+                </div>
+            </div>
+
+            <!-- Quick Links -->
+            <h6 class="section-title">Quick Actions</h6>
+            <div class="quick-links">
+                <a href="{% url 'manage_users' %}" class="quick-link-card" style="border: 2px solid #A078F820;">
+                    <i class="bi bi-people-fill" style="color: #A078F8;"></i>
+                    <span>Manage Users</span>
+                </a>
+                <a href="{% url 'admin:index' %}" class="quick-link-card">
+                    <i class="bi bi-gear-fill" style="color: #555;"></i>
+                    <span>Django Admin</span>
+                </a>
+            </div>
+            {% endif %}
+
+            {% if admin_section == 'branding' %}
+            <h6 class="section-title">About Page Content</h6>
+            <form method="post" enctype="multipart/form-data" class="brand-form-card">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update_site_content">
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold mb-1">About Us Image (optional)</label>
+                    <input type="file" name="about_us_image" class="form-control form-control-sm" accept="image/*">
+                    {% if site_content.about_us_image %}
+                    <div class="small text-muted mt-1">Current image: {{ site_content.about_us_image.name }}</div>
+                    {% endif %}
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold mb-1">About Us</label>
+                    <textarea class="form-control form-control-sm" name="about_us" rows="2">{{ site_content.about_us }}</textarea>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold mb-1">What Is NDME Image (optional)</label>
+                    <input type="file" name="what_is_solar_expo_image" class="form-control form-control-sm" accept="image/*">
+                    {% if site_content.what_is_solar_expo_image %}
+                    <div class="small text-muted mt-1">Current image: {{ site_content.what_is_solar_expo_image.name }}</div>
+                    {% endif %}
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold mb-1">What Is NDME</label>
+                    <textarea class="form-control form-control-sm" name="what_is_solar_expo" rows="2">{{ site_content.what_is_solar_expo }}</textarea>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold mb-1">Why Choice Us Image (optional)</label>
+                    <input type="file" name="why_choose_us_image" class="form-control form-control-sm" accept="image/*">
+                    {% if site_content.why_choose_us_image %}
+                    <div class="small text-muted mt-1">Current image: {{ site_content.why_choose_us_image.name }}</div>
+                    {% endif %}
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold mb-1">Why Choice Us</label>
+                    <textarea class="form-control form-control-sm" name="why_choose_us" rows="2">{{ site_content.why_choose_us }}</textarea>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold mb-1">Our Plans Image (optional)</label>
+                    <input type="file" name="our_plans_image" class="form-control form-control-sm" accept="image/*">
+                    {% if site_content.our_plans_image %}
+                    <div class="small text-muted mt-1">Current image: {{ site_content.our_plans_image.name }}</div>
+                    {% endif %}
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold mb-1">Our Vision</label>
+                    <textarea class="form-control form-control-sm" name="our_vision" rows="2">{{ site_content.our_vision }}</textarea>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold mb-1">Our Mission</label>
+                    <textarea class="form-control form-control-sm" name="our_mission" rows="2">{{ site_content.our_mission }}</textarea>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold mb-1">Get In Touch</label>
+                    <textarea class="form-control form-control-sm" name="get_in_touch" rows="2">{{ site_content.get_in_touch }}</textarea>
+                </div>
+                <button class="btn btn-primary w-100">Save About Content</button>
+            </form>
+            {% endif %}
+
+            {% if admin_section == 'plans' %}
+            <h6 class="section-title">Plan Settings</h6>
+            <form method="post" class="brand-form-card">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update_plans">
+                {% for key, plan in plan_settings.items %}
+                <div class="border rounded-3 p-2 mb-2">
+                    <div class="fw-semibold small text-uppercase mb-2">{{ key }}</div>
+                    <div class="small mb-2">
+                        <strong>Name:</strong> {{ plan.display_name }}
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-7">
+                            <input class="form-control form-control-sm" name="plan_price_{{ key }}" value="{{ plan.price_label }}" placeholder="Price label">
+                        </div>
+                        <div class="col-5">
+                            <input class="form-control form-control-sm" type="number" min="1" name="plan_duration_{{ key }}" value="{{ plan.duration_months }}" placeholder="Months">
+                        </div>
+                    </div>
+                    <div class="small text-muted">Features are locked by system logic (not editable).</div>
+                </div>
+                {% endfor %}
+                <button class="btn btn-primary w-100">Save Price & Duration</button>
+            </form>
+            {% endif %}
+
+            {% if admin_section == 'products' %}
+            <h6 class="section-title">Product Types</h6>
+            <form method="post" class="brand-form-card">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="create_product_type">
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold mb-1">Type Name</label>
+                    <input class="form-control form-control-sm" name="product_type_name" placeholder="e.g. Solar Inverter" required>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold mb-1">Type Slug (optional)</label>
+                    <input class="form-control form-control-sm" name="product_type_slug" placeholder="e.g. solar-inverter">
+                </div>
+                <button class="btn btn-primary w-100">Save Product Type</button>
+            </form>
+            <div class="brand-form-card">
+                <div class="small fw-semibold mb-2">Manage Product Types</div>
+                {% for t in all_product_types %}
+                <div class="border rounded-3 p-2 mb-2">
+                    <form method="post" class="mb-2">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="rename_product_type">
+                        <input type="hidden" name="product_type_id" value="{{ t.id }}">
+                        <div class="row g-2 mb-2">
+                            <div class="col-12 col-md-5">
+                                <input class="form-control form-control-sm" name="product_type_name" value="{{ t.name }}" required>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <input class="form-control form-control-sm" name="product_type_slug" value="{{ t.slug }}" required>
+                            </div>
+                            <div class="col-12 col-md-3 d-grid">
+                                <button class="btn btn-outline-primary btn-sm" type="submit">
+                                    <i class="bi bi-pencil-square"></i> Rename
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                    <div class="d-flex gap-2">
+                        <form method="post" class="flex-fill">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="toggle_product_type">
+                            <input type="hidden" name="product_type_id" value="{{ t.id }}">
+                            <button class="btn btn-outline-secondary btn-sm w-100" type="submit">
+                                <i class="bi {% if t.is_active %}bi-toggle-on{% else %}bi-toggle-off{% endif %}"></i>
+                                {% if t.is_active %}Set Inactive{% else %}Set Active{% endif %}
+                            </button>
+                        </form>
+                        <form method="post" class="flex-fill" onsubmit="return confirm('Delete this product type?');">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="delete_product_type">
+                            <input type="hidden" name="product_type_id" value="{{ t.id }}">
+                            <button class="btn btn-outline-danger btn-sm w-100" type="submit">
+                                <i class="bi bi-trash-fill"></i> Delete
+                            </button>
+                        </form>
+                    </div>
+                    <div class="small mt-2 {% if t.is_active %}text-success{% else %}text-muted{% endif %}">
+                        Status: {% if t.is_active %}Active{% else %}Inactive{% endif %}
+                    </div>
+                </div>
+                {% empty %}
+                <span class="small text-muted">No product types.</span>
+                {% endfor %}
+            </div>
+
+            <h6 class="section-title">Paid Plan Products</h6>
+            <div class="brand-form-card table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>User</th>
+                            <th>Plan</th>
+                            <th>Product</th>
+                            <th>Type</th>
+                            <th>Images</th>
+                            <th>Videos</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in admin_products %}
+                        <tr>
+                            <td>{{ p.user.username }}</td>
+                            <td>{{ p.user.get_level_name }}</td>
+                            <td>{{ p.name }}</td>
+                            <td>{{ p.product_type.name|default:"Type" }}</td>
+                            <td>{{ p.image_count }}</td>
+                            <td>{{ p.video_count }}</td>
+                            <td>
+                                {% if p.is_active %}
+                                <span class="badge text-bg-success">Active</span>
+                                {% else %}
+                                <span class="badge text-bg-secondary">Inactive</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted">No products found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+
+            {% if admin_section == 'overview' %}
+            <!-- Recent Users -->
+            <h6 class="section-title">Recent Users</h6>
+            <div class="user-list-card">
+                {% for u in recent_users %}
+                <div class="user-list-item">
+                    <img class="user-avatar"
+                        src="https://ui-avatars.com/api/?name={{ u.username }}&background=A078F8&color=fff&bold=true"
+                        alt="{{ u.username }}">
+                    <div>
+                        <div class="user-name">{{ u.username }}</div>
+                        <div class="user-meta">{{ u.email }} · ID: {{ u.account_id|default:"N/A" }}</div>
+                    </div>
+                    <span class="user-role-tag {% if u.role == 'admin' %}tag-admin{% else %}tag-visitor{% endif %}">{{ u.role }}</span>
+                </div>
+                {% empty %}
+                <div class="text-center py-4 text-muted small">No users yet.</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% else %}
+            <div class="user-list-card p-3">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <div class="fw-semibold">Current Plan</div>
+                    <span class="badge text-bg-light">{{ plan_icon }} {{ plan_name }}</span>
+                </div>
+                <div class="small text-muted mb-3">
+                    {% if plan_expiry %}
+                    Expires on {{ plan_expiry|date:"d M Y" }}
+                    {% else %}
+                    No expiry date set.
+                    {% endif %}
+                </div>
+                <div class="small mb-3 p-2 rounded-3" style="background:#f8f7ff; border:1px solid #e5e1ff;">
+                    <div class="fw-semibold mb-1">Role / JD: {{ plan_jd_title }}</div>
+                    <ul class="mb-0 ps-3">
+                        {% for jd in plan_jd_points %}
+                        <li class="mb-1">{{ jd }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                <div class="small mb-3 p-2 rounded-3" style="#f8f8ff; border:1px solid #ececec;">
+                    <div class="fw-semibold mb-2">JD Actions (Do From Here)</div>
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'dashboard_booth' %}" class="btn btn-outline-primary w-100">Update Digital Booth</a>
+                        <a href="{% url 'dashboard_products_manage' %}" class="btn btn-outline-primary w-100">Manage Products</a>
+                        <a href="{% url 'exhibitor_detail' user.id %}" class="btn btn-outline-primary w-100">Preview Booth Page</a>
+                        {% if feature_access.direct_message %}
+                        <a href="{% url 'chat_list' %}" class="btn btn-outline-primary w-100">Handle Chats</a>
+                        {% else %}
+                        <button class="btn btn-outline-secondary w-100" disabled>Direct Messages (Standard+)</button>
+                        {% endif %}
+                        {% if feature_access.video_upload_limit > 0 %}
+                        <a href="{% url 'dashboard_booth' %}" class="btn btn-outline-primary w-100">Upload Video (Limit: {{ feature_access.video_upload_limit }})</a>
+                        {% else %}
+                        <button class="btn btn-outline-secondary w-100" disabled>Video Upload Locked (Standard+)</button>
+                        {% endif %}
+                        {% if feature_access.analytics_dashboard %}
+                        <button class="btn btn-outline-primary w-100">Check Analytics & Optimize Leads</button>
+                        {% else %}
+                        <button class="btn btn-outline-secondary w-100" disabled>Analytics Locked (Premium+)</button>
+                        {% endif %}
+                        {% if feature_access.custom_landing_page %}
+                        <button class="btn btn-outline-primary w-100">Manage Custom Landing Page</button>
+                        {% else %}
+                        <button class="btn btn-outline-secondary w-100" disabled>Custom Landing Locked (Platinum)</button>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="d-grid gap-2">
+                    <div class="d-flex justify-content-between small">
+                        <span>Digital Booth Page Form</span>
+                        <strong>{% if feature_access.digital_booth_form %}Enabled{% else %}Locked{% endif %}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between small">
+                        <span>Product / Service Form</span>
+                        <strong>{% if feature_access.product_service_form %}Enabled{% else %}Locked{% endif %}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between small">
+                        <span>Inquiry Form</span>
+                        <strong>{% if feature_access.inquiry_form %}Enabled{% else %}Locked{% endif %}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between small">
+                        <span>Direct Message</span>
+                        <strong>{% if feature_access.direct_message %}Enabled{% else %}Locked{% endif %}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between small">
+                        <span>Photo Gallery (Portfolio)</span>
+                        <strong>{% if feature_access.photo_gallery %}Enabled{% else %}Locked{% endif %}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between small">
+                        <span>Featured Listing</span>
+                        <strong>{% if feature_access.featured_listing %}Enabled{% else %}Locked{% endif %}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between small">
+                        <span>Featured Placement (Priority)</span>
+                        <strong>{% if feature_access.featured_priority %}Enabled{% else %}Locked{% endif %}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between small">
+                        <span>Featured Placement (Top Sponsored)</span>
+                        <strong>{% if feature_access.featured_top_sponsored %}Enabled{% else %}Locked{% endif %}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between small">
+                        <span>Video Upload Form</span>
+                        <strong>{% if feature_access.video_form %}Enabled{% else %}Locked{% endif %}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between small">
+                        <span>Video Upload Limit</span>
+                        <strong>
+                            {% if feature_access.video_upload_limit == 0 %}0
+                            {% elif feature_access.video_upload_limit == 1 %}1
+                            {% elif feature_access.video_upload_limit == 3 %}3
+                            {% else %}10{% endif %}
+                        </strong>
+                    </div>
+                    <div class="d-flex justify-content-between small">
+                        <span>Analytics Dashboard</span>
+                        <strong>{% if feature_access.analytics_dashboard %}Enabled{% else %}Locked{% endif %}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between small">
+                        <span>Verified Badge</span>
+                        <strong>{% if feature_access.verified_badge %}Enabled{% else %}Locked{% endif %}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between small">
+                        <span>Homepage Banner</span>
+                        <strong>{% if feature_access.homepage_banner %}Enabled{% else %}Locked{% endif %}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between small">
+                        <span>Custom Landing Page</span>
+                        <strong>{% if feature_access.custom_landing_page %}Enabled{% else %}Locked{% endif %}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between small">
+                        <span>Priority Lead Notification</span>
+                        <strong>{% if feature_access.priority_lead_notification %}Enabled{% else %}Locked{% endif %}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between small">
+                        <span>Account Manager</span>
+                        <strong>{% if feature_access.account_manager %}Enabled{% else %}Locked{% endif %}</strong>
+                    </div>
+                </div>
+                {% if feature_access.digital_booth_form %}
+                <a href="{% url 'dashboard_booth' %}" class="btn btn-primary w-100 mt-3">Open Digital Booth Form</a>
+                {% endif %}
+                {% if feature_access.product_detail %}
+                <a href="{% url 'dashboard_products_manage' %}" class="btn btn-outline-primary w-100 mt-2">Open Product Manager</a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </main>
+
+        <!-- Bottom Navigation -->
+        <footer class="bottom-nav-fixed">
+            <div class="bottom-nav-pill">
+                <div class="nav-indicator"></div>
+                <button class="nav-item" data-link="{% url 'videos' %}">
+                    <i class="bi bi-play-circle-fill"></i>
+                    <span>Videos</span>
+                </button>
+                <button class="nav-item" data-link="{% url 'exhibitors' %}">
+                    <i class="bi bi-buildings-fill"></i>
+                    <span>Exhibitors</span>
+                </button>
+                <button class="nav-item" data-link="{% url 'products' %}">
+                    <i class="bi bi-box-seam-fill"></i>
+                    <span>Products</span>
+                </button>
+                {% if user.is_authenticated %}
+                <button class="nav-item {% if has_unread_chat %}chat-has-unread{% endif %}" data-link="{% url 'chat_list' %}">
+                    <i class="bi bi-chat-dots-fill"></i>
+                    <span>Chat</span>
+                </button>
+                {% endif %}
+            </div>
+        </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'core/script.js' %}"></script>
+</body>
+
+</html>

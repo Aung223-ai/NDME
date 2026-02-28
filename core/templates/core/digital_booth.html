@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Booth</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+    <link rel="icon" href="{% static 'core/favv.png' %}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'core/favv.png' %}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'core/apple-touch-icon.png' %}">
+</head>
+<body>
+    <button class="btn btn-light x-close-btn" type="button" onclick="if (window.history.length > 1) { history.back(); } else { window.location.href='{% url 'dashboard' %}'; }" aria-label="Close">
+        <i class="bi bi-x-lg"></i>
+    </button>
+    <div class="app-container has-bottom-nav">
+        <header class="top-nav"></header>
+
+        <main class="content-area px-3 pb-5">
+            <div class="pt-3 pb-2">
+                <h5 class="fw-bold mb-1">Digital Booth Setup</h5>
+                <p class="text-muted small mb-0">Plan: {{ plan_name }}</p>
+            </div>
+
+            {% if messages %}
+            {% for message in messages %}
+            <div class="alert {% if message.tags == 'error' %}alert-danger{% elif message.tags == 'success' %}alert-success{% else %}alert-info{% endif %} py-2 px-3 small" role="alert">
+                {{ message }}
+            </div>
+            {% endfor %}
+            {% endif %}
+
+            <form method="post" enctype="multipart/form-data" class="bg-white p-3 shadow-sm rounded-4 mb-3">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Company Name</label>
+                    <input type="text" name="company_name" class="form-control" value="{{ booth.company_name }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Company Tagline</label>
+                    <input type="text" name="company_tagline" class="form-control" value="{{ booth.company_tagline }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Company Logo / Profile Photo <span class="text-danger">*</span></label>
+                    <input type="file" name="company_logo" class="form-control" accept="image/*" {% if not booth.company_logo %}required{% endif %}>
+                    <div class="mt-2">
+                        <label class="form-label fw-semibold small">Logo Ratio</label>
+                        <select name="company_logo_ratio" class="form-select">
+                            <option value="r1_1" {% if booth.company_logo_ratio == 'r1_1' %}selected{% endif %}>1:1</option>
+                            <option value="r1_2" {% if booth.company_logo_ratio == 'r1_2' %}selected{% endif %}>1:2</option>
+                            <option value="r1_3" {% if booth.company_logo_ratio == 'r1_3' %}selected{% endif %}>1:3</option>
+                            <option value="r1_4" {% if booth.company_logo_ratio == 'r1_4' %}selected{% endif %}>1:4</option>
+                            <option value="r1_5" {% if booth.company_logo_ratio == 'r1_5' %}selected{% endif %}>1:5</option>
+                        </select>
+                    </div>
+                    {% if booth.company_logo %}
+                    <div class="small text-muted mt-1">Current: {{ booth.company_logo.name }}</div>
+                    {% endif %}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Cover Photo <span class="text-danger">*</span></label>
+                    <input type="file" name="homepage_banner" class="form-control" accept="image/*" {% if not booth.homepage_banner %}required{% endif %}>
+                    {% if booth.homepage_banner %}
+                    <div class="small text-muted mt-1">Current: {{ booth.homepage_banner.name }}</div>
+                    {% endif %}
+                    <div class="small text-muted mt-1">Paid plan users must set both Company Logo and Cover Photo.</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Product / Service</label>
+                    <textarea name="product_service" class="form-control" rows="3" placeholder="Describe your products and services...">{{ booth.product_service }}</textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">About Company</label>
+                    <textarea name="about_company" class="form-control" rows="3">{{ booth.about_company }}</textarea>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-4">
+                        <label class="form-label fw-semibold small">Years</label>
+                        <input type="text" name="years_experience" class="form-control" value="{{ booth.years_experience }}">
+                    </div>
+                    <div class="col-4">
+                        <label class="form-label fw-semibold small">Installs</label>
+                        <input type="text" name="installs_count" class="form-control" value="{{ booth.installs_count }}">
+                    </div>
+                    <div class="col-4">
+                        <label class="form-label fw-semibold small">Cities</label>
+                        <input type="text" name="cities_count" class="form-control" value="{{ booth.cities_count }}">
+                    </div>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label class="form-label fw-semibold small">Response Time</label>
+                        <input type="text" name="response_time_text" class="form-control" value="{{ booth.response_time_text }}">
+                    </div>
+                    <div class="col-3">
+                        <label class="form-label fw-semibold small">Rating</label>
+                        <input type="text" name="rating_value" class="form-control" value="{{ booth.rating_value }}">
+                    </div>
+                    <div class="col-3">
+                        <label class="form-label fw-semibold small">Reviews</label>
+                        <input type="text" name="reviews_count" class="form-control" value="{{ booth.reviews_count }}">
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Certifications (one per line)</label>
+                    <textarea name="certifications" class="form-control" rows="2">{{ booth.certifications }}</textarea>
+                </div>
+
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" id="inquiryForm" name="inquiry_form_enabled" {% if booth.inquiry_form_enabled %}checked{% endif %}>
+                    <label class="form-check-label small" for="inquiryForm">Enable Inquiry Form</label>
+                </div>
+                {% if feature_access.direct_message %}
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="directMessage" name="direct_message_enabled" {% if booth.direct_message_enabled %}checked{% endif %}>
+                    <label class="form-check-label small" for="directMessage">Enable Direct Message</label>
+                </div>
+                {% endif %}
+
+                {% if feature_access.featured_priority or feature_access.featured_top_sponsored %}
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Featured Placement</label>
+                    <select class="form-select" name="featured_placement">
+                        <option value="none" {% if booth.featured_placement == 'none' %}selected{% endif %}>No Featured Placement</option>
+                        {% if feature_access.featured_priority %}
+                        <option value="priority" {% if booth.featured_placement == 'priority' %}selected{% endif %}>Priority (Premium)</option>
+                        {% endif %}
+                        {% if feature_access.featured_top_sponsored %}
+                        <option value="top_sponsored" {% if booth.featured_placement == 'top_sponsored' %}selected{% endif %}>Top Sponsored (Platinum)</option>
+                        {% endif %}
+                    </select>
+                </div>
+                {% endif %}
+
+                {% if feature_access.video_upload_limit > 0 %}
+                <div class="mb-2">
+                    <label class="form-label fw-semibold small mb-1">Video Upload Limit</label>
+                    <div class="small text-muted">
+                        {% if feature_access.video_upload_limit == 1 %}
+                        1 video (Company Introduction)
+                        {% elif feature_access.video_upload_limit == 3 %}
+                        3 videos (Intro + Project Demo + Testimonial)
+                        {% else %}
+                        10 videos (Premium Showcase)
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Video 1 Source</label>
+                    <select class="form-select mb-2" name="promo_video_source_1">
+                        <option value="link" {% if booth.promo_video_source_1 == 'link' %}selected{% endif %}>Video Link</option>
+                        <option value="file" {% if booth.promo_video_source_1 == 'file' %}selected{% endif %}>Video File</option>
+                    </select>
+                    <input type="text" name="promo_video_url" class="form-control mb-2" placeholder="Paste video link or iframe code" value="{{ booth.promo_video_url }}">
+                    <input type="file" name="promo_video_file" class="form-control" accept="video/*">
+                </div>
+                {% if feature_access.video_upload_limit >= 3 %}
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Video 2 Source</label>
+                    <select class="form-select mb-2" name="promo_video_source_2">
+                        <option value="link" {% if booth.promo_video_source_2 == 'link' %}selected{% endif %}>Video Link</option>
+                        <option value="file" {% if booth.promo_video_source_2 == 'file' %}selected{% endif %}>Video File</option>
+                    </select>
+                    <input type="text" name="promo_video_url_2" class="form-control mb-2" placeholder="Paste video link or iframe code" value="{{ booth.promo_video_url_2 }}">
+                    <input type="file" name="promo_video_file_2" class="form-control" accept="video/*">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Video 3 Source</label>
+                    <select class="form-select mb-2" name="promo_video_source_3">
+                        <option value="link" {% if booth.promo_video_source_3 == 'link' %}selected{% endif %}>Video Link</option>
+                        <option value="file" {% if booth.promo_video_source_3 == 'file' %}selected{% endif %}>Video File</option>
+                    </select>
+                    <input type="text" name="promo_video_url_3" class="form-control mb-2" placeholder="Paste video link or iframe code" value="{{ booth.promo_video_url_3 }}">
+                    <input type="file" name="promo_video_file_3" class="form-control" accept="video/*">
+                </div>
+                {% endif %}
+                {% if feature_access.video_upload_limit >= 10 %}
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Video 4 Source</label>
+                    <select class="form-select mb-2" name="promo_video_source_4">
+                        <option value="link" {% if booth.promo_video_source_4 == 'link' %}selected{% endif %}>Video Link</option>
+                        <option value="file" {% if booth.promo_video_source_4 == 'file' %}selected{% endif %}>Video File</option>
+                    </select>
+                    <input type="text" name="promo_video_url_4" class="form-control mb-2" placeholder="Paste video link or iframe code" value="{{ booth.promo_video_url_4 }}">
+                    <input type="file" name="promo_video_file_4" class="form-control" accept="video/*">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Video 5 Source</label>
+                    <select class="form-select mb-2" name="promo_video_source_5">
+                        <option value="link" {% if booth.promo_video_source_5 == 'link' %}selected{% endif %}>Video Link</option>
+                        <option value="file" {% if booth.promo_video_source_5 == 'file' %}selected{% endif %}>Video File</option>
+                    </select>
+                    <input type="text" name="promo_video_url_5" class="form-control mb-2" placeholder="Paste video link or iframe code" value="{{ booth.promo_video_url_5 }}">
+                    <input type="file" name="promo_video_file_5" class="form-control" accept="video/*">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Video 6 Source</label>
+                    <select class="form-select mb-2" name="promo_video_source_6">
+                        <option value="link" {% if booth.promo_video_source_6 == 'link' %}selected{% endif %}>Video Link</option>
+                        <option value="file" {% if booth.promo_video_source_6 == 'file' %}selected{% endif %}>Video File</option>
+                    </select>
+                    <input type="text" name="promo_video_url_6" class="form-control mb-2" placeholder="Paste video link or iframe code" value="{{ booth.promo_video_url_6 }}">
+                    <input type="file" name="promo_video_file_6" class="form-control" accept="video/*">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Video 7 Source</label>
+                    <select class="form-select mb-2" name="promo_video_source_7">
+                        <option value="link" {% if booth.promo_video_source_7 == 'link' %}selected{% endif %}>Video Link</option>
+                        <option value="file" {% if booth.promo_video_source_7 == 'file' %}selected{% endif %}>Video File</option>
+                    </select>
+                    <input type="text" name="promo_video_url_7" class="form-control mb-2" placeholder="Paste video link or iframe code" value="{{ booth.promo_video_url_7 }}">
+                    <input type="file" name="promo_video_file_7" class="form-control" accept="video/*">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Video 8 Source</label>
+                    <select class="form-select mb-2" name="promo_video_source_8">
+                        <option value="link" {% if booth.promo_video_source_8 == 'link' %}selected{% endif %}>Video Link</option>
+                        <option value="file" {% if booth.promo_video_source_8 == 'file' %}selected{% endif %}>Video File</option>
+                    </select>
+                    <input type="text" name="promo_video_url_8" class="form-control mb-2" placeholder="Paste video link or iframe code" value="{{ booth.promo_video_url_8 }}">
+                    <input type="file" name="promo_video_file_8" class="form-control" accept="video/*">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Video 9 Source</label>
+                    <select class="form-select mb-2" name="promo_video_source_9">
+                        <option value="link" {% if booth.promo_video_source_9 == 'link' %}selected{% endif %}>Video Link</option>
+                        <option value="file" {% if booth.promo_video_source_9 == 'file' %}selected{% endif %}>Video File</option>
+                    </select>
+                    <input type="text" name="promo_video_url_9" class="form-control mb-2" placeholder="Paste video link or iframe code" value="{{ booth.promo_video_url_9 }}">
+                    <input type="file" name="promo_video_file_9" class="form-control" accept="video/*">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Video 10 Source</label>
+                    <select class="form-select mb-2" name="promo_video_source_10">
+                        <option value="link" {% if booth.promo_video_source_10 == 'link' %}selected{% endif %}>Video Link</option>
+                        <option value="file" {% if booth.promo_video_source_10 == 'file' %}selected{% endif %}>Video File</option>
+                    </select>
+                    <input type="text" name="promo_video_url_10" class="form-control mb-2" placeholder="Paste video link or iframe code" value="{{ booth.promo_video_url_10 }}">
+                    <input type="file" name="promo_video_file_10" class="form-control" accept="video/*">
+                </div>
+                {% endif %}
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Video Thumbnail</label>
+                    <input type="file" name="video_thumbnail" class="form-control" accept="image/*">
+                </div>
+                {% endif %}
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Featured Project Main Title</label>
+                    <input type="text" name="project_1_title" class="form-control" value="{{ booth.project_1_title }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Featured Project Location</label>
+                    <input type="text" name="project_1_location" class="form-control" value="{{ booth.project_1_location }}">
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-4"><input type="file" name="project_1_image" class="form-control" accept="image/*"></div>
+                    <div class="col-4"><input type="file" name="project_2_image" class="form-control" accept="image/*"></div>
+                    <div class="col-4"><input type="file" name="project_3_image" class="form-control" accept="image/*"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Review 1 Name</label>
+                    <input type="text" name="review_1_name" class="form-control" value="{{ booth.review_1_name }}">
+                    <textarea name="review_1_text" class="form-control mt-1" rows="2">{{ booth.review_1_text }}</textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Review 2 Name</label>
+                    <input type="text" name="review_2_name" class="form-control" value="{{ booth.review_2_name }}">
+                    <textarea name="review_2_text" class="form-control mt-1" rows="2">{{ booth.review_2_text }}</textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Why Choose Us Items (one per line)</label>
+                    <textarea name="why_choose_items" class="form-control" rows="3">{{ booth.why_choose_items }}</textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Lead Form Title</label>
+                    <input type="text" name="lead_form_title" class="form-control" value="{{ booth.lead_form_title }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Lead Form Subtitle</label>
+                    <input type="text" name="lead_form_subtitle" class="form-control" value="{{ booth.lead_form_subtitle }}">
+                </div>
+
+                <div class="mb-2">
+                    <h6 class="fw-bold mb-2">Contact & Social Links</h6>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Address</label>
+                    <input type="text" name="seller_address" class="form-control" value="{{ booth.seller_address }}">
+                </div>
+                <div class="row g-2 mb-3">
+                    <label class="form-label fw-semibold small">Phone Numbers (up to 5)</label>
+                    <div class="col-6">
+                        <input type="text" name="seller_phone_1" class="form-control" placeholder="Phone 1" value="{{ seller_phone_slots.0 }}">
+                    </div>
+                    <div class="col-6">
+                        <input type="text" name="seller_phone_2" class="form-control" placeholder="Phone 2" value="{{ seller_phone_slots.1 }}">
+                    </div>
+                    <div class="col-6">
+                        <input type="text" name="seller_phone_3" class="form-control" placeholder="Phone 3" value="{{ seller_phone_slots.2 }}">
+                    </div>
+                    <div class="col-6">
+                        <input type="text" name="seller_phone_4" class="form-control" placeholder="Phone 4" value="{{ seller_phone_slots.3 }}">
+                    </div>
+                    <div class="col-6">
+                        <input type="text" name="seller_phone_5" class="form-control" placeholder="Phone 5" value="{{ seller_phone_slots.4 }}">
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Email</label>
+                    <input type="email" name="seller_email" class="form-control" value="{{ booth.seller_email|default:user.email }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Website Link</label>
+                    <input type="url" name="seller_website_url" class="form-control" placeholder="https://yourwebsite.com" value="{{ booth.seller_website_url }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">TikTok Account Link</label>
+                    <input type="url" name="seller_tiktok_url" class="form-control" placeholder="https://www.tiktok.com/@yourname" value="{{ booth.seller_tiktok_url }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Viber Account / Channel Link</label>
+                    <input type="url" name="seller_viber_url" class="form-control" placeholder="https://invite.viber.com/..." value="{{ booth.seller_viber_url }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Telegram Account / Channel Link</label>
+                    <input type="url" name="seller_telegram_url" class="form-control" placeholder="https://t.me/yourchannel" value="{{ booth.seller_telegram_url }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">YouTube Account Link</label>
+                    <input type="url" name="seller_youtube_url" class="form-control" placeholder="https://youtube.com/@yourchannel" value="{{ booth.seller_youtube_url }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Facebook Link</label>
+                    <input type="url" name="seller_facebook_url" class="form-control" value="{{ booth.seller_facebook_url }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Messenger Link</label>
+                    <input type="url" name="seller_messenger_url" class="form-control" value="{{ booth.seller_messenger_url }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">WeChat Account ID</label>
+                    <input type="text" name="seller_whatsapp_url" class="form-control" placeholder="your_wechat_id" value="{{ booth.seller_whatsapp_url }}">
+                </div>
+
+                <button class="btn btn-primary w-100 mb-2" name="submit_action" value="save_and_visit">Save and Visit Booth</button>
+            </form>
+
+            <div class="bg-white p-3 shadow-sm rounded-4">
+                <h6 class="fw-bold mb-2">Plan Features</h6>
+                <div class="small d-grid gap-2">
+                    {% if feature_access.direct_message %}
+                    <div class="d-flex justify-content-between"><span>Direct Message</span><strong>Enabled</strong></div>
+                    {% endif %}
+                    {% if feature_access.photo_gallery %}
+                    <div class="d-flex justify-content-between"><span>Photo Gallery</span><strong>Enabled</strong></div>
+                    {% endif %}
+                    {% if feature_access.featured_listing %}
+                    <div class="d-flex justify-content-between"><span>Featured Listing</span><strong>Enabled</strong></div>
+                    {% endif %}
+                    {% if feature_access.video_upload_limit > 0 %}
+                    <div class="d-flex justify-content-between"><span>Video Upload Limit</span><strong>{{ feature_access.video_upload_limit }}</strong></div>
+                    {% endif %}
+                    {% if feature_access.analytics_dashboard %}
+                    <div class="d-flex justify-content-between"><span>Analytics Dashboard</span><strong>Enabled</strong></div>
+                    {% endif %}
+                    {% if feature_access.verified_badge %}
+                    <div class="d-flex justify-content-between"><span>Verified Badge</span><strong>Enabled</strong></div>
+                    {% endif %}
+                    {% if feature_access.homepage_banner %}
+                    <div class="d-flex justify-content-between"><span>Homepage Banner</span><strong>Enabled</strong></div>
+                    {% endif %}
+                    {% if feature_access.custom_landing_page %}
+                    <div class="d-flex justify-content-between"><span>Custom Landing Page</span><strong>Enabled</strong></div>
+                    {% endif %}
+                    {% if feature_access.priority_lead_notification %}
+                    <div class="d-flex justify-content-between"><span>Priority Lead Notification</span><strong>Enabled</strong></div>
+                    {% endif %}
+                    {% if feature_access.account_manager %}
+                    <div class="d-flex justify-content-between"><span>Account Manager</span><strong>Enabled</strong></div>
+                    {% endif %}
+                </div>
+            </div>
+        </main>
+
+        <footer class="bottom-nav-fixed">
+            <div class="bottom-nav-pill">
+                <div class="nav-indicator"></div>
+                <button class="nav-item" data-link="{% url 'videos' %}">
+                    <i class="bi bi-play-circle-fill"></i>
+                    <span>Videos</span>
+                </button>
+                <button class="nav-item" data-link="{% url 'exhibitors' %}">
+                    <i class="bi bi-buildings-fill"></i>
+                    <span>Exhibitors</span>
+                </button>
+                <button class="nav-item" data-link="{% url 'products' %}">
+                    <i class="bi bi-box-seam-fill"></i>
+                    <span>Products</span>
+                </button>
+                {% if user.is_authenticated %}
+                <button class="nav-item {% if has_unread_chat %}chat-has-unread{% endif %}" data-link="{% url 'chat_list' %}">
+                    <i class="bi bi-chat-dots-fill"></i>
+                    <span>Chat</span>
+                </button>
+                {% endif %}
+            </div>
+        </footer>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'core/script.js' %}"></script>
+</body>
+</html>

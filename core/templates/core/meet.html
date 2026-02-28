@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NDME - Chat</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts: Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+    <style>
+        /* Conversation Cards */
+        .conv-card {
+            display: flex;
+            align-items: center;
+            padding: 14px 16px;
+            gap: 14px;
+            background: #f8f8ff;
+            border-radius: 15px;
+            margin-bottom: 10px;
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            transition: all 0.25s ease;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .conv-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.5);
+        }
+
+        .conv-card:active {
+            transform: scale(0.98);
+        }
+
+        .conv-card .conv-avatar {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+            border: 2px solid #f0eeff;
+        }
+
+        .conv-card .conv-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .conv-card .conv-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #222;
+            margin-bottom: 2px;
+        }
+
+        .conv-card .conv-last-msg {
+            font-size: 0.82rem;
+            color: #888;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .conv-card .conv-time {
+            font-size: 0.72rem;
+            color: #bbb;
+            flex-shrink: 0;
+            text-align: right;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-state i {
+            font-size: 3.5rem;
+            color: #d4d0ff;
+        }
+
+        .empty-state h5 {
+            margin-top: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .empty-state p {
+            color: #999;
+            font-size: 0.9rem;
+        }
+
+        .liked-table-wrap {
+            background: #f8f8ff;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.5);
+            overflow: hidden;
+            margin-bottom: 18px;
+        }
+
+        .liked-table-wrap table {
+            width: 100%;
+            margin: 0;
+        }
+
+        .liked-table-wrap th,
+        .liked-table-wrap td {
+            padding: 10px 12px;
+            font-size: 0.82rem;
+            vertical-align: middle;
+            border-bottom: 1px solid #f1f2f8;
+        }
+
+        .liked-table-wrap th {
+            background: #f8f7ff;
+            color: #5a52aa;
+            font-weight: 700;
+        }
+
+        .liked-logo {
+            width: 34px;
+            height: 34px;
+            border-radius: 15px;
+            object-fit: cover;
+            background: #f3f4fa;
+            border: 1px solid #eceef8;
+        }
+
+        .liked-products-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .liked-product-card {
+            display: block;
+            text-decoration: none;
+            color: inherit;
+            background: #f8f8ff;
+            border-radius: 15px;
+            padding: 8px;
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.5);
+            border: 1px solid #ecebff;
+        }
+
+        .liked-product-card img {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: 12px;
+            object-fit: cover;
+            background: #eef0ff;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .liked-product-name {
+            font-weight: 700;
+            font-size: 0.85rem;
+            line-height: 1.3;
+        }
+
+        .liked-product-meta {
+            font-size: 0.74rem;
+            color: #7a7899;
+            margin-top: 2px;
+        }
+
+        .liked-product-price {
+            margin-top: 4px;
+            color: #5b3dd6;
+            font-weight: 700;
+            font-size: 0.82rem;
+        }
+    </style>
+    <link rel="icon" href="{% static 'core/favv.png' %}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'core/favv.png' %}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'core/apple-touch-icon.png' %}">
+</head>
+
+<body>
+    <div class="app-container has-bottom-nav">
+        <header class="top-nav">
+            <a class="logo-box" href="{% url 'about' %}"><img src="{% static 'core/logo.png' %}" alt="Logo" class="logo-image"></a>
+            <div class="d-flex align-items-center gap-2">
+                {% if user.is_authenticated %}
+                {% if user.can_access_dashboard %}
+                <button class="btn btn-get-started shadow-sm"
+                    onclick="window.location.href='{% url 'dashboard' %}'">Dashboard</button>
+                {% else %}
+                <button class="btn shadow-sm p-0 rounded-circle profile-btn"
+                    style="width: 40px; height: 40px; overflow: hidden;"
+                    onclick="window.location.href='{% url 'profile' %}'">
+                    <i class="bi bi-person-fill profile-btn-icon"></i>
+                </button>
+                {% endif %}
+                {% else %}
+                <button class="btn btn-get-started shadow-sm" onclick="window.location.href='{% url 'register' %}'">Get
+                    Started</button>
+                {% endif %}
+            </div>
+        </header>
+
+        <!-- Content Area -->
+        <main class="content-area px-3 pb-5">
+            <h5 class="fw-bold mb-3 mt-1" style="color: #333;">Messages</h5>
+
+            <h6 class="fw-bold mb-2" style="color:#333;">Liked Companies</h6>
+            <div class="liked-table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Logo</th>
+                            <th>Company</th>
+                            <th>Rate</th>
+                            <th>Exp Years</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for like in liked_companies %}
+                        <tr>
+                            <td>
+                                {% if like.booth.company_logo %}
+                                <img src="{{ like.booth.company_logo.url }}" alt="Logo" class="liked-logo">
+                                {% else %}
+                                <div class="liked-logo d-flex align-items-center justify-content-center"><i class="bi bi-buildings-fill text-muted"></i></div>
+                                {% endif %}
+                            </td>
+                            <td>{{ like.booth.company_name|default:like.booth.user.username }}</td>
+                            <td>{{ like.booth.rating_value|default:"-" }}</td>
+                            <td>{{ like.booth.years_experience|default:"-" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted">No liked companies yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <h6 class="fw-bold mb-2" style="color:#333;">Liked Products</h6>
+            {% if liked_products %}
+            <div class="liked-products-grid">
+                {% for p in liked_products %}
+                <a href="{% url 'product_item_detail' p.id %}" class="liked-product-card">
+                    <img src="{{ p.image_url }}" alt="{{ p.name }}">
+                    <div class="liked-product-name">{{ p.name }}</div>
+                    <div class="liked-product-meta">{{ p.company }} · {{ p.type_name }}</div>
+                    <div class="liked-product-price">{{ p.price }}</div>
+                </a>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="liked-table-wrap">
+                <div class="text-center text-muted small py-3">No liked products yet.</div>
+            </div>
+            {% endif %}
+
+            <!-- Conversation List -->
+            <div id="conversationList">
+                {% if conversations %}
+                {% for item in conversations %}
+                <a href="{% url 'chat_room' item.conversation.id %}" class="conv-card">
+                    <img class="conv-avatar"
+                        src="https://ui-avatars.com/api/?name={{ item.other_user.username }}&background=A078F8&color=fff&bold=true"
+                        alt="{{ item.other_user.username }}">
+                    <div class="conv-info">
+                        <div class="conv-name">{{ item.other_user.username }}</div>
+                        <div class="conv-last-msg">{{ item.last_message|default:"Start a conversation" }}</div>
+                    </div>
+                    <div class="conv-time">
+                        {{ item.last_time|timesince }} ago
+                    </div>
+                </a>
+                {% endfor %}
+                {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-chat-dots-fill"></i>
+                    <h5>No conversations yet</h5>
+                    <p>No messages yet.</p>
+                </div>
+                {% endif %}
+            </div>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <footer class="bottom-nav-fixed">
+            <div class="bottom-nav-pill">
+                <div class="nav-indicator"></div>
+                <button class="nav-item" data-link="{% url 'videos' %}">
+                    <i class="bi bi-play-circle-fill"></i>
+                    <span>Videos</span>
+                </button>
+                <button class="nav-item" data-link="{% url 'exhibitors' %}">
+                    <i class="bi bi-buildings-fill"></i>
+                    <span>Exhibitors</span>
+                </button>
+                <button class="nav-item" data-link="{% url 'products' %}">
+                    <i class="bi bi-box-seam-fill"></i>
+                    <span>Products</span>
+                </button>
+                <button class="nav-item active {% if has_unread_chat %}chat-has-unread{% endif %}" data-link="{% url 'chat_list' %}">
+                    <i class="bi bi-chat-dots-fill"></i>
+                    <span>Chat</span>
+                </button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'core/script.js' %}"></script>
+</body>
+
+</html>

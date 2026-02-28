@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NDME - Products</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts: Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+        {% load static %}
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+    <style>
+        .logo-box-spacer {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .content-area {
+            overflow-x: hidden;
+            padding-bottom: 110px;
+        }
+
+        .category-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .category-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .category-title {
+            margin: 0;
+            font-weight: 700;
+            font-size: 1rem;
+            color: #1f2430;
+        }
+
+        .see-all-btn {
+            border: 1.5px solid rgba(146, 136, 248, 0.4);
+            background: #f8f8ff;
+            color: var(--primary-purple);
+            font-size: 0.86rem;
+            font-weight: 600;
+            line-height: 1;
+            border-radius: 12px;
+            min-height: var(--tap-size);
+            min-width: var(--tap-size);
+            padding: 0 14px;
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.5);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+        }
+
+        .scrolling-wrapper {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.9rem;
+            padding: 0 0 0.2rem;
+            overflow-x: hidden;
+        }
+
+        .scrolling-wrapper::-webkit-scrollbar {
+            display: none;
+        }
+
+        .product-card-min {
+            min-width: 0;
+            width: 100%;
+            background: #f8f8ff;
+            border-radius: 12px;
+            padding: 9px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.5);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            position: relative;
+        }
+
+        .product-card-min:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.5);
+        }
+
+        .product-image-box {
+            aspect-ratio: 1 / 1;
+            overflow: hidden;
+            background: #eef2f8;
+            border-radius: 12px;
+            margin-bottom: 0.55rem;
+        }
+
+        .product-image-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .product-name-label {
+            font-weight: 600;
+            font-size: 0.8rem;
+            line-height: 1.35;
+            color: #1f2430;
+            margin-bottom: 0.25rem;
+        }
+
+        .product-price {
+            color: #0d6efd;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .product-like-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 34px;
+            height: 34px;
+            min-height: 34px;
+            border-radius: 12px;
+            border: 1px solid #d9d6ff;
+            background: #f8f8ff;
+            color: #6e63d8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+            padding: 0;
+            transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .product-like-btn:not(.liked) {
+            background: #f8f8ff;
+            color: #5c5c70;
+            border-color: #d9d6ff;
+        }
+
+        .product-like-btn.liked {
+            background: linear-gradient(135deg, #b088f8 0%, #8850f8 100%);
+            color: #fff;
+            border-color: #8850f8;
+            box-shadow: 0 5px 15px rgba(136, 80, 248, 0.45);
+            transform: scale(1.03);
+        }
+
+    </style>
+    <link rel="icon" href="{% static 'core/favv.png' %}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'core/favv.png' %}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'core/apple-touch-icon.png' %}">
+</head>
+
+<body>
+    <div class="app-container has-bottom-nav">
+        <header class="top-nav">
+            {% if not active_type %}
+            <a class="logo-box" href="{% url 'about' %}"><img src="{% static 'core/logo.png' %}" alt="Logo" class="logo-image"></a>
+            {% else %}
+            <div class="logo-box logo-box-spacer" aria-hidden="true"></div>
+            {% endif %}
+            <div class="d-flex align-items-center gap-2">
+                {% if user.is_authenticated %}
+
+                {% if user.can_access_dashboard %}
+                <button class="btn btn-get-started shadow-sm"
+                    onclick="window.location.href='{% url 'dashboard' %}'">Dashboard</button>
+                {% else %}
+                <button class="btn shadow-sm p-0 rounded-circle profile-btn"
+                    style="width: 40px; height: 40px; overflow: hidden;"
+                    onclick="window.location.href='{% url 'profile' %}'">
+                    <i class="bi bi-person-fill profile-btn-icon"></i>
+                </button>
+                {% endif %}
+                {% else %}
+                <button class="btn btn-get-started shadow-sm" onclick="window.location.href='{% url 'register' %}'">Get
+                    Started</button>
+                {% endif %}
+                <div class="search-container">
+                    <input type="text" class="search-input" placeholder="Search details...">
+                    <button class="btn-search-cancel" type="button">Cancel</button>
+                    <button class="btn-search-trigger"><i class="bi bi-search"></i></button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Content Area -->
+        <main class="content-area px-3 pb-5">
+            {% if active_type %}
+            <button class="btn btn-light x-close-btn" type="button" onclick="window.location.href='{% url 'products' %}'" aria-label="Close">
+                <i class="bi bi-x-lg"></i>
+            </button>
+            {% endif %}
+            {% if product_groups %}
+            {% for type_key, section in product_groups.items %}
+            <div class="category-section mb-4">
+                <div class="category-head">
+                    <h6 class="category-title">{{ section.title }}</h6>
+                    {% if not active_type %}
+                    <button class="see-all-btn" type="button" onclick="window.location.href='{% url 'products_by_type' type_key %}'">See More</button>
+                    {% endif %}
+                </div>
+                <div class="scrolling-wrapper">
+                    {% for p in section.items %}
+                    <div class="product-card-min" data-search="{{ p.name }} {{ p.company }} {{ p.company|default:'' }}" onclick="if(!event.target.closest('.product-like-btn')){window.location.href='{% url 'product_item_detail' p.id %}'}">
+                        {% if user.is_authenticated %}
+                        <button class="product-like-btn like-btn {% if p.booth_id in liked_booth_ids %}liked{% endif %}" type="button" data-booth-id="{{ p.booth_id }}" data-can-like="1">
+                            <i class="bi bi-heart-fill"></i>
+                        </button>
+                        {% endif %}
+                        <div class="product-image-box">
+                            {% if p.image_url %}
+                            <img src="{{ p.image_url }}" alt="{{ p.name }}" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22640%22 height=%22640%22 viewBox=%220 0 640 640%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%25%22 stop-color=%22%23A078F8%22/%3E%3Cstop offset=%22100%25%22 stop-color=%22%238850F8%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22640%22 height=%22640%22 rx=%2248%22 fill=%22url(%23g)%22/%3E%3Cg fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2218%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M180 390h280%22/%3E%3Cpath d=%22M220 320l100-170 100 170%22/%3E%3Cpath d=%22M290 262h60%22/%3E%3C/g%3E%3C/svg%3E';">
+                            {% else %}
+                            <img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640' viewBox='0 0 640 640'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23A078F8'/%3E%3Cstop offset='100%25' stop-color='%238850F8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='640' height='640' rx='48' fill='url(%23g)'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='18' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M180 390h280'/%3E%3Cpath d='M220 320l100-170 100 170'/%3E%3Cpath d='M290 262h60'/%3E%3C/g%3E%3C/svg%3E" alt="{{ p.name }}">
+                            {% endif %}
+                        </div>
+                        <div class="product-name-label">{{ p.name }}</div>
+                        <div class="small text-muted mb-1">{{ p.company }}</div>
+                        <div class="product-price">{{ p.price }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="video-card m-3 text-center">
+                <h5 class="fw-bold mb-2">No Products Yet</h5>
+                <p class="text-muted small mb-3">Approved exhibitors are not available at the moment.</p>
+            </div>
+            {% endif %}
+        </main>
+
+        <!-- Bottom Navigation (Float Mid) -->
+        <footer class="bottom-nav-fixed">
+            <div class="bottom-nav-pill">
+                <div class="nav-indicator"></div>
+                <button class="nav-item" data-link="{% url 'videos' %}">
+                    <i class="bi bi-play-circle-fill"></i>
+                    <span>Videos</span>
+                </button>
+                <button class="nav-item" data-link="{% url 'exhibitors' %}">
+                    <i class="bi bi-buildings-fill"></i>
+                    <span>Exhibitors</span>
+                </button>
+                <button class="nav-item active" data-link="{% url 'products' %}">
+                    <i class="bi bi-box-seam-fill"></i>
+                    <span>Products</span>
+                </button>
+                {% if user.is_authenticated %}
+                <button class="nav-item {% if has_unread_chat %}chat-has-unread{% endif %}" data-link="{% url 'chat_list' %}">
+                    <i class="bi bi-chat-dots-fill"></i>
+                    <span>Chat</span>
+                </button>
+                {% endif %}
+            </div>
+        </footer>
+    </div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'core/script.js' %}"></script>
+</body>
+
+</html>

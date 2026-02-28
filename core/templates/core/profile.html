@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NDME - Profile</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+    <style>
+        .profile-header {
+            text-align: center;
+            padding: 40px 20px 20px;
+        }
+
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 4px solid #A078F8;
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.5);
+        }
+
+        .profile-name {
+            font-weight: 700;
+            font-size: var(--ui-font-size-title);
+            color: #222;
+            margin-top: 14px;
+            margin-bottom: 4px;
+        }
+
+        .profile-role-badge {
+            display: inline-block;
+            padding: 4px 16px;
+            border-radius: 15px;
+            font-size: var(--ui-font-size-small);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .role-visitor {
+            background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%);
+            color: #00838f;
+        }
+
+        .role-admin {
+            background: linear-gradient(135deg, #ede7f6 0%, #d1c4e9 100%);
+            color: #5e35b1;
+        }
+
+        .info-card {
+            background: #f8f8ff;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 16px;
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.5);
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            padding: 14px 0;
+            border-bottom: 1px solid #f5f5f5;
+            gap: 14px;
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+        }
+
+        .info-item .info-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .icon-purple {
+            background: #f3f0ff;
+            color: #A078F8;
+        }
+
+        .icon-blue {
+            background: #e8f4fd;
+            color: #2196F3;
+        }
+
+        .icon-green {
+            background: #e8f5e9;
+            color: #4CAF50;
+        }
+
+        .icon-orange {
+            background: #fff3e0;
+            color: #FF9800;
+        }
+
+        .info-item .info-label {
+            font-size: var(--ui-font-size-small);
+            color: #999;
+            margin-bottom: 2px;
+        }
+
+        .info-item .info-value {
+            font-weight: 600;
+            font-size: var(--ui-font-size-base);
+            color: #333;
+        }
+
+        .info-id-row {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .copy-id-btn {
+            border: 1px solid #d9d6ff;
+            background: #f5f4ff;
+            color: #6b5fd6;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            min-height: 36px;
+        }
+
+        .copy-id-btn:hover {
+            background: #ece9ff;
+        }
+
+        .copy-id-btn i {
+            font-size: 0.8rem;
+        }
+
+        .btn-logout {
+            display: block;
+            width: calc(100% - 32px);
+            margin: 10px 16px 30px;
+            padding: 14px;
+            border: 2px solid #ff5252;
+            color: #ff5252;
+            background: transparent;
+            border-radius: 15px;
+            font-weight: 600;
+            font-size: var(--ui-font-size-base);
+            transition: all 0.3s ease;
+            text-decoration: none;
+            text-align: center;
+        }
+
+        .btn-logout:hover {
+            background: #ff5252;
+            color: white;
+        }
+
+        .dash-mini-card {
+            background: #f8f8ff;
+            border-radius: 12px;
+            padding: 16px;
+            margin: 0 16px 16px;
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.5);
+        }
+
+        .dash-mini-title {
+            font-weight: 700;
+            color: #222;
+            margin-bottom: 8px;
+        }
+
+        .dash-mini-actions {
+            display: grid;
+            gap: 8px;
+        }
+
+        .dash-mini-features {
+            margin: 0;
+            padding-left: 18px;
+            font-size: 0.85rem;
+            color: #555;
+        }
+    </style>
+    <link rel="icon" href="{% static 'core/favv.png' %}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'core/favv.png' %}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'core/apple-touch-icon.png' %}">
+</head>
+
+<body>
+    <div class="app-container">
+        <header class="top-nav">
+            <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-light x-close-btn x-close-btn-inline" type="button" onclick="if (window.history.length > 1) { history.back(); } else { window.location.href='{% url 'videos' %}'; }" aria-label="Close">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+        </header>
+
+        <main class="content-area pb-5">
+            <!-- Profile Header -->
+            <div class="profile-header">
+                <img class="profile-avatar"
+                    src="https://ui-avatars.com/api/?name={{ user.username }}&background=A078F8&color=fff&bold=true&size=200"
+                    alt="{{ user.username }}">
+                <div class="profile-name">{{ user.username }}</div>
+                <span
+                    class="profile-role-badge {% if user.role == 'admin' %}role-admin{% else %}role-visitor{% endif %}">
+                    <i
+                        class="bi {% if user.role == 'admin' %}bi-shield-fill{% else %}bi-person-fill{% endif %} me-1"></i>
+                    {{ user.role }}
+                </span>
+                <div style="margin-top: 10px;">
+                    <span class="profile-role-badge"
+                        style="background: {{ user.get_level_color }}20; color: {{ user.get_level_color }}; border: 1.5px solid {{ user.get_level_color }};">
+                        {{ user.get_level_icon }} {{ user.get_level_name }}
+                    </span>
+                    {% if user.level_expiry %}
+                    <div style="font-size: 0.72rem; color: #999; margin-top: 6px;">
+                        <i class="bi bi-clock me-1"></i>Expires: {{ user.level_expiry|date:"d M Y" }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Info Card -->
+            <div class="info-card">
+                <div class="info-item">
+                    <div class="info-icon icon-purple"><i class="bi bi-hash"></i></div>
+                    <div>
+                        <div class="info-label">Account ID</div>
+                        <div class="info-value info-id-row">
+                            <span id="accountIdText">{{ user.account_id|default:"N/A" }}</span>
+                            <button type="button" class="copy-id-btn" onclick="copyAccountId()" aria-label="Copy Account ID">
+                                <i class="bi bi-clipboard"></i> Copy
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <div class="info-icon icon-blue"><i class="bi bi-envelope-fill"></i></div>
+                    <div>
+                        <div class="info-label">Email</div>
+                        <div class="info-value">{{ user.email|default:"Not set" }}</div>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <div class="info-icon icon-green"><i class="bi bi-person-fill"></i></div>
+                    <div>
+                        <div class="info-label">Username</div>
+                        <div class="info-value">{{ user.username }}</div>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <div class="info-icon icon-orange"><i class="bi bi-calendar-fill"></i></div>
+                    <div>
+                        <div class="info-label">Joined</div>
+                        <div class="info-value">{{ user.date_joined|date:"d M Y" }}</div>
+                    </div>
+                </div>
+            </div>
+
+            {% if show_paid_dashboard_data %}
+            <div class="dash-mini-card">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <div class="dash-mini-title mb-0">Dashboard Data</div>
+                    <span class="profile-role-badge" style="background: {{ user.get_level_color }}20; color: {{ user.get_level_color }}; border: 1px solid {{ user.get_level_color }};">
+                        {{ plan_icon }} {{ plan_name }}
+                    </span>
+                </div>
+                <div class="small text-muted mb-2">
+                    {% if plan_expiry %}
+                    Expires on {{ plan_expiry|date:"d M Y" }}
+                    {% else %}
+                    No expiry date set.
+                    {% endif %}
+                </div>
+                <div class="small mb-2">
+                    <strong>Role / JD:</strong> {{ plan_jd_title }}
+                </div>
+                <ul class="small text-muted mb-3 ps-3">
+                    {% for jd in plan_jd_points %}
+                    <li class="mb-1">{{ jd }}</li>
+                    {% endfor %}
+                </ul>
+                <div class="dash-mini-actions mb-3">
+                    <a href="{% url 'dashboard_booth' %}" class="btn btn-outline-primary w-100">Update Digital Booth</a>
+                    <a href="{% url 'dashboard_products_manage' %}" class="btn btn-outline-primary w-100">Manage Products</a>
+                    <a href="{% url 'exhibitor_detail' user.id %}" class="btn btn-outline-primary w-100">Preview Booth Page</a>
+                    {% if feature_access.direct_message %}
+                    <a href="{% url 'chat_list' %}" class="btn btn-outline-primary w-100">Handle Chats</a>
+                    {% endif %}
+                </div>
+                <div class="small fw-semibold mb-1">Available Features</div>
+                <ul class="dash-mini-features">
+                    {% if feature_access.digital_booth_form %}<li>Digital Booth Form</li>{% endif %}
+                    {% if feature_access.product_service_form %}<li>Product / Service Form</li>{% endif %}
+                    {% if feature_access.inquiry_form %}<li>Inquiry Form</li>{% endif %}
+                    {% if feature_access.direct_message %}<li>Direct Message</li>{% endif %}
+                    {% if feature_access.photo_gallery %}<li>Photo Gallery</li>{% endif %}
+                    {% if feature_access.featured_listing %}<li>Featured Listing</li>{% endif %}
+                    {% if feature_access.featured_priority %}<li>Featured Placement Priority</li>{% endif %}
+                    {% if feature_access.featured_top_sponsored %}<li>Top Sponsored Placement</li>{% endif %}
+                    {% if feature_access.video_form %}<li>Video Upload (Limit: {{ feature_access.video_upload_limit }})</li>{% endif %}
+                    {% if feature_access.analytics_dashboard %}<li>Analytics Dashboard</li>{% endif %}
+                    {% if feature_access.verified_badge %}<li>Verified Badge</li>{% endif %}
+                    {% if feature_access.homepage_banner %}<li>Homepage Banner</li>{% endif %}
+                    {% if feature_access.custom_landing_page %}<li>Custom Landing Page</li>{% endif %}
+                    {% if feature_access.priority_lead_notification %}<li>Priority Lead Notification</li>{% endif %}
+                    {% if feature_access.account_manager %}<li>Account Manager</li>{% endif %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <!-- Logout -->
+            <a href="{% url 'logout' %}" class="btn-logout">
+                <i class="bi bi-box-arrow-left me-2"></i>Log Out
+            </a>
+        </main>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'core/script.js' %}"></script>
+    <script>
+        function copyAccountId() {
+            const el = document.getElementById('accountIdText');
+            const id = (el?.textContent || '').trim();
+            if (!id || id === 'N/A') {
+                alert('No Account ID to copy.');
+                return;
+            }
+            const done = () => alert('Copied Account ID: ' + id);
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(id).then(done).catch(() => fallbackCopy(id, done));
+            } else {
+                fallbackCopy(id, done);
+            }
+        }
+
+        function fallbackCopy(text, onSuccess) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'absolute';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                if (onSuccess) onSuccess();
+            } catch (e) {
+                alert('Copy failed.');
+            } finally {
+                document.body.removeChild(ta);
+            }
+        }
+    </script>
+</body>
+
+</html>

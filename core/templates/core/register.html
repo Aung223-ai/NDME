@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NDME - Register</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts: Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+    <style>
+        .auth-page .app-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .about-top {
+            padding: 14px 16px 8px;
+            text-align: center;
+        }
+
+        .about-close-btn {
+            position: fixed;
+            top: 12px;
+            left: 12px;
+            width: 44px;
+            height: 44px;
+            min-height: 44px;
+            border-radius: 50%;
+            z-index: 1200;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.5);
+        }
+
+        .about-logo-btn {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 170px;
+            min-height: 124px;
+            border: 1.5px solid var(--border-purple);
+            border-radius: 15px;
+            background: #f8f8ff;
+            color: #5a4dd8;
+            font-weight: 700;
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.5);
+        }
+
+        .logo-image-big {
+            width: auto;
+            height: auto;
+            max-width: 100%;
+            max-height: 56px;
+            object-fit: contain;
+            border-radius: 0;
+            background: transparent;
+            padding: 0;
+            display: block;
+        }
+
+        .about-logo-btn .fallback-icon {
+            font-size: 2rem;
+            line-height: 1;
+        }
+
+        .auth-main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px 18px 22px;
+        }
+
+        .auth-shell {
+            width: 100%;
+            max-width: 430px;
+        }
+
+        .register-container {
+            padding-top: 8px;
+        }
+
+        .back-btn {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 14px;
+        }
+
+        .register-card {
+            background: #f8f8ff;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.5);
+        }
+
+        .btn-register-submit {
+            width: 100%;
+            margin-top: 12px;
+        }
+
+        .btn-register-submit:hover {
+            transform: translateY(-1px);
+        }
+
+        @media (min-width: 768px) {
+            .auth-main {
+                padding: 20px 24px 30px;
+            }
+            .register-card {
+                padding: 24px;
+            }
+        }
+    </style>
+    <link rel="icon" href="{% static 'core/favv.png' %}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'core/favv.png' %}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'core/apple-touch-icon.png' %}">
+</head>
+
+<body class="no-scroll auth-page">
+    <div class="app-container">
+        <button class="btn btn-light about-close-btn" type="button" onclick="window.location.href='/'" aria-label="Close">
+            <i class="bi bi-x-lg"></i>
+        </button>
+        <div class="about-top"><a class="logo-box" href="{% url 'about' %}"><img src="{% static 'core/logo.png' %}" alt="Logo" class="logo-image-big"></a></div>
+
+        <main class="content-area auth-main">
+            <div class="auth-shell register-container">
+                <div class="register-card">
+                    <h3 class="fw-bold mb-2">Create Account</h3>
+                    <p class="text-muted mb-4">Join NDME today.</p>
+
+                    <form method="post" action="{% url 'register' %}">
+                        {% csrf_token %}
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control" name="fullName" id="fullName"
+                                placeholder="Full Name" required>
+                            <label for="fullName">Full Name</label>
+                        </div>
+                        <div class="form-floating mb-3">
+                            <input type="email" class="form-control" name="email" id="email"
+                                placeholder="name@example.com" required>
+                            <label for="email">Email address</label>
+                        </div>
+                        <div class="form-floating mb-3">
+                            <input type="password" class="form-control" name="password" id="password"
+                                placeholder="Password" required>
+                            <label for="password">Password</label>
+                        </div>
+
+                        <div class="form-check mb-4">
+                            <input class="form-check-input" type="checkbox" value="" id="terms">
+                            <label class="form-check-label text-muted small" for="terms">
+                                I agree to the terms and conditions
+                            </label>
+                        </div>
+
+                        <button type="submit" class="btn btn-register-submit">
+                            Create Account <i class="bi bi-person-plus-fill ms-2"></i>
+                        </button>
+                    </form>
+
+                    <div class="text-center mt-4">
+                        <p class="text-muted small mb-2">Already have an account?</p>
+                        <a href="{% url 'login' %}" class="btn btn-outline-primary w-100 fw-bold">
+                            Log In <i class="bi bi-box-arrow-in-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'core/script.js' %}"></script>
+</body>
+
+</html>

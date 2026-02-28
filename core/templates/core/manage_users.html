@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NDME - Manage Users</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+    <style>
+        .page-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 0 20px;
+        }
+
+        .page-header .back-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: none;
+            background: #f5f4ff;
+            color: #A078F8;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .page-header .back-btn:hover {
+            background: #ece9ff;
+        }
+
+        .page-header h5 {
+            font-weight: 700;
+            color: #222;
+            margin: 0;
+        }
+
+        .user-mgmt-card {
+            background: #f8f8ff;
+            border-radius: 15px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.5);
+            transition: all 0.25s ease;
+        }
+
+        .user-mgmt-card:hover {
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.5);
+        }
+
+        .user-mgmt-top {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .user-mgmt-avatar {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .user-mgmt-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .user-mgmt-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #222;
+        }
+
+        .user-mgmt-meta {
+            font-size: 0.75rem;
+            color: #999;
+            white-space: normal;
+            overflow: visible;
+            text-overflow: unset;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .user-mgmt-meta .meta-text {
+            min-width: 0;
+        }
+
+        .id-copy-btn {
+            border: 1px solid #d9d6ff;
+            background: #f5f4ff;
+            color: #6b5fd6;
+            padding: 4px 8px;
+            border-radius: 15px;
+            font-size: 0.68rem;
+            font-weight: 600;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .id-copy-btn:hover {
+            background: #ece9ff;
+        }
+
+        .id-copy-btn i {
+            font-size: 0.8rem;
+        }
+
+        .user-mgmt-role-tag {
+            font-size: 0.68rem;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-weight: 600;
+            text-transform: uppercase;
+            flex-shrink: 0;
+        }
+
+        .tag-admin {
+            background: #ede7f6;
+            color: #5e35b1;
+        }
+
+        .tag-visitor {
+            background: #e0f7fa;
+            color: #00838f;
+        }
+
+        .level-select-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .level-select-row label {
+            font-size: 0.78rem;
+            color: #777;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .level-select {
+            flex: 1;
+            padding: 8px 12px;
+            border: 2px solid #eee;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 500;
+            appearance: none;
+            -webkit-appearance: none;
+            #f8f8ff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23999' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E") no-repeat right 12px center;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+
+        .level-select:focus {
+            outline: none;
+            border-color: #A078F8;
+        }
+
+        .level-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 0.72rem;
+            font-weight: 600;
+        }
+
+        .toast-msg {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 10px 24px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            z-index: 9999;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+
+        .toast-msg.show {
+            opacity: 1;
+        }
+
+        .search-filter {
+            position: relative;
+            margin-bottom: 16px;
+        }
+
+        .search-filter input {
+            width: 100%;
+            padding: 12px 18px 12px 44px;
+            border: 2px solid #eee;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .search-filter input:focus {
+            outline: none;
+            border-color: #A078F8;
+        }
+
+        .search-filter .icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #bbb;
+        }
+
+        .level-expiry {
+            font-size: 0.7rem;
+            color: #aaa;
+            margin-top: 4px;
+        }
+
+        .expiry-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .duration-select {
+            flex: 1;
+            border: 2px solid #eee;
+            border-radius: 15px;
+            padding: 6px 10px;
+            font-size: 0.78rem;
+            font-family: 'Outfit', sans-serif;
+            background: #f8f8ff;
+        }
+
+        .expiry-row input[type="date"] {
+            flex: 1;
+            border: 2px solid #eee;
+            border-radius: 15px;
+            padding: 6px 10px;
+            font-size: 0.78rem;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .expiry-save-btn {
+            border: none;
+            border-radius: 15px;
+            padding: 7px 12px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            background: #A078F8;
+            color: #fff;
+            white-space: nowrap;
+        }
+    </style>
+    <link rel="icon" href="{% static 'core/favv.png' %}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'core/favv.png' %}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'core/apple-touch-icon.png' %}">
+</head>
+
+<body>
+    <div class="app-container has-bottom-nav">
+        <header class="top-nav" style="justify-content: flex-end;">
+            <div class="d-flex align-items-center gap-2 ms-auto">
+                <button class="btn shadow-sm p-0 rounded-circle profile-btn"
+                    style="width: 40px; height: 40px; overflow: hidden;"
+                    onclick="window.location.href='{% url 'profile' %}'">
+                    <i class="bi bi-person-fill profile-btn-icon"></i>
+                </button>
+            </div>
+        </header>
+
+        <main class="content-area px-3 pb-5">
+            <!-- Page Header -->
+            <div class="page-header">
+                <button class="btn btn-light x-close-btn" type="button" onclick="window.location.href='{% url 'dashboard' %}'" aria-label="Close">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+                <h5>Manage Users</h5>
+            </div>
+
+            <!-- Search Filter -->
+            <div class="search-filter">
+                <i class="bi bi-search icon"></i>
+                <input type="text" id="filterInput" placeholder="Filter users..." autocomplete="off">
+            </div>
+
+            <!-- User Cards -->
+            <div id="userList">
+                {% for u in all_users %}
+                <div class="user-mgmt-card" data-username="{{ u.username }}" data-email="{{ u.email }}">
+                    <div class="user-mgmt-top">
+                        <img class="user-mgmt-avatar"
+                            src="https://ui-avatars.com/api/?name={{ u.username }}&background=A078F8&color=fff&bold=true"
+                            alt="{{ u.username }}">
+                        <div class="user-mgmt-info">
+                            <div class="user-mgmt-name">{{ u.username }}</div>
+                            <div class="user-mgmt-meta">
+                                <span class="meta-text">{{ u.email }} · ID: <span class="user-id-text">{{ u.account_id|default:"N/A" }}</span></span>
+                                <button type="button" class="id-copy-btn" data-copy-id="{{ u.account_id|default:"N/A" }}" onclick="copyAccountId(this)">
+                                    <i class="bi bi-clipboard"></i> Copy
+                                </button>
+                            </div>
+                        </div>
+                        <span class="user-mgmt-role-tag {% if u.role == 'admin' %}tag-admin{% else %}tag-visitor{% endif %}">{{ u.role }}</span>
+                    </div>
+                    <div class="level-select-row">
+                        <label>Level:</label>
+                        <select class="level-select" id="level-select-{{ u.id }}" data-user-id="{{ u.id }}" onchange="changeLevelByUser('{{ u.id }}')">
+                            {% for value, display in level_choices %}
+                            <option value="{{ value }}" {% if u.account_level == value %}selected{% endif %}>
+                                {{ display }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="level-expiry" id="expiry-{{ u.id }}">
+                        {% if u.level_expiry %}Expires: {{ u.level_expiry|date:"d M Y" }}{% endif %}
+                    </div>
+                    <div class="expiry-row">
+                        <select class="duration-select" id="duration-select-{{ u.id }}" {% if u.account_level == 'visitor' %}disabled{% endif %} onchange="changeLevelByUser('{{ u.id }}')">
+                            <option value="">Plan default duration</option>
+                            <option value="1">1 month</option>
+                            <option value="3">3 months</option>
+                            <option value="6">6 months</option>
+                            <option value="12">12 months</option>
+                        </select>
+                        <input type="date" class="expiry-input" id="expiry-input-{{ u.id }}" value="{% if u.level_expiry %}{{ u.level_expiry|date:'Y-m-d' }}{% endif %}" {% if u.account_level == 'visitor' %}disabled{% endif %}>
+                        <button type="button" class="expiry-save-btn" onclick="saveExpiry('{{ u.id }}')" {% if u.account_level == 'visitor' %}disabled{% endif %}>Save Expiry</button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <footer class="bottom-nav-fixed">
+            <div class="bottom-nav-pill">
+                <div class="nav-indicator"></div>
+                <button class="nav-item" data-link="{% url 'videos' %}">
+                    <i class="bi bi-play-circle-fill"></i>
+                    <span>Videos</span>
+                </button>
+                <button class="nav-item" data-link="{% url 'exhibitors' %}">
+                    <i class="bi bi-buildings-fill"></i>
+                    <span>Exhibitors</span>
+                </button>
+                <button class="nav-item" data-link="{% url 'products' %}">
+                    <i class="bi bi-box-seam-fill"></i>
+                    <span>Products</span>
+                </button>
+                {% if user.is_authenticated %}
+                <button class="nav-item {% if has_unread_chat %}chat-has-unread{% endif %}" data-link="{% url 'chat_list' %}">
+                    <i class="bi bi-chat-dots-fill"></i>
+                    <span>Chat</span>
+                </button>
+                {% endif %}
+            </div>
+        </footer>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast-msg" id="toast"></div>
+    {{ default_duration_map|json_script:"default-duration-map" }}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'core/script.js' %}"></script>
+    <script>
+        // CSRF
+        function getCookie(name) {
+            let v = null;
+            if (document.cookie) {
+                document.cookie.split(';').forEach(c => {
+                    c = c.trim();
+                    if (c.startsWith(name + '=')) v = decodeURIComponent(c.substring(name.length + 1));
+                });
+            }
+            return v;
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2500);
+        }
+
+        function copyAccountId(btn) {
+            const id = btn?.dataset?.copyId || '';
+            if (!id || id === 'N/A') {
+                showToast('No ID to copy');
+                return;
+            }
+            const done = () => showToast('Copied ID: ' + id);
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(id).then(done).catch(() => {
+                    fallbackCopy(id, done);
+                });
+            } else {
+                fallbackCopy(id, done);
+            }
+        }
+
+        function fallbackCopy(text, onSuccess) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'absolute';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                if (onSuccess) onSuccess();
+            } catch (e) {
+                showToast('Copy failed');
+            } finally {
+                document.body.removeChild(ta);
+            }
+        }
+
+        const defaultDurationByLevel = JSON.parse(document.getElementById('default-duration-map').textContent);
+
+        function setDurationValue(selectEl, value) {
+            if (!selectEl) return;
+            const normalized = String(value || '').trim();
+            if (!normalized) {
+                selectEl.value = '';
+                return;
+            }
+            const exists = Array.from(selectEl.options).some((opt) => opt.value === normalized);
+            if (!exists) {
+                const dynamicOption = document.createElement('option');
+                dynamicOption.value = normalized;
+                dynamicOption.textContent = normalized === '1' ? '1 month' : normalized + ' months';
+                selectEl.appendChild(dynamicOption);
+            }
+            selectEl.value = normalized;
+        }
+
+        function changeLevelByUser(userId) {
+            const select = document.getElementById('level-select-' + userId);
+            if (select) changeLevel(select);
+        }
+
+        function changeLevel(select) {
+            const userId = select.dataset.userId;
+            const level = select.value;
+            const durationInput = document.getElementById('duration-select-' + userId);
+            const fd = new FormData();
+            fd.append('user_id', userId);
+            fd.append('level', level);
+            if (durationInput && durationInput.value) {
+                fd.append('duration_months', durationInput.value);
+            }
+
+            fetch('{% url "change_user_level" %}', {
+                method: 'POST',
+                headers: { 'X-CSRFToken': getCookie('csrftoken') },
+                body: fd,
+            })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        showToast(`${data.level_icon} ${data.username} → ${data.level_name}`);
+                        const expiryEl = document.getElementById('expiry-' + userId);
+                        if (data.expiry) {
+                            expiryEl.textContent = 'Expires: ' + data.expiry;
+                        } else {
+                            expiryEl.textContent = '';
+                        }
+
+                        const input = document.getElementById('expiry-input-' + userId);
+                        const btn = input?.nextElementSibling;
+                        if (input) {
+                            const isVisitor = data.level === 'visitor';
+                            input.disabled = isVisitor;
+                            if (btn) btn.disabled = isVisitor;
+                            if (isVisitor) input.value = '';
+                        }
+                        if (durationInput) {
+                            const isVisitor = data.level === 'visitor';
+                            durationInput.disabled = isVisitor;
+                            if (isVisitor) {
+                                durationInput.value = '';
+                            } else if (data.applied_duration_months) {
+                                setDurationValue(durationInput, data.applied_duration_months);
+                            } else {
+                                setDurationValue(durationInput, defaultDurationByLevel[data.level] || '');
+                            }
+                        }
+                    } else {
+                        showToast('❌ Error: ' + (data.error || 'Unknown'));
+                    }
+                })
+                .catch(() => showToast('❌ Network error'));
+        }
+
+        function saveExpiry(userId) {
+            const input = document.getElementById('expiry-input-' + userId);
+            if (!input) return;
+            const fd = new FormData();
+            fd.append('user_id', userId);
+            fd.append('expiry', input.value || '');
+
+            fetch('{% url "change_user_expiry" %}', {
+                method: 'POST',
+                headers: { 'X-CSRFToken': getCookie('csrftoken') },
+                body: fd,
+            })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        const expiryEl = document.getElementById('expiry-' + userId);
+                        expiryEl.textContent = data.expiry ? ('Expires: ' + data.expiry) : '';
+                        showToast('✅ Expiry updated for ' + data.username);
+                    } else {
+                        showToast('❌ Error: ' + (data.error || 'Unknown'));
+                    }
+                })
+                .catch(() => showToast('❌ Network error'));
+        }
+
+        // Filter
+        document.getElementById('filterInput').addEventListener('input', function () {
+            const q = this.value.toLowerCase();
+            document.querySelectorAll('.user-mgmt-card').forEach(card => {
+                const name = card.dataset.username.toLowerCase();
+                const email = card.dataset.email.toLowerCase();
+                card.style.display = (name.includes(q) || email.includes(q)) ? '' : 'none';
+            });
+        });
+
+        document.querySelectorAll('.level-select').forEach((select) => {
+            const userId = select.dataset.userId;
+            const level = select.value;
+            const durationInput = document.getElementById('duration-select-' + userId);
+            if (!durationInput) return;
+            if (level === 'visitor') {
+                durationInput.value = '';
+                durationInput.disabled = true;
+            } else {
+                setDurationValue(durationInput, defaultDurationByLevel[level] || '');
+                durationInput.disabled = false;
+            }
+        });
+    </script>
+</body>
+
+</html>

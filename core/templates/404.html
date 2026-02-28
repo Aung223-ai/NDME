@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booth Not Found</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+    <link rel="icon" href="{% static 'core/favv.png' %}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'core/favv.png' %}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'core/apple-touch-icon.png' %}">
+    <style>
+        :root {
+            --logo-deep: #7040e0;
+            --logo-main: #8050f0;
+            --logo-mid: #9060f0;
+            --logo-soft: #a070f0;
+            --logo-tint: #efe9ff;
+        }
+
+        .notfound-wrap {
+            padding: 12px 0 96px;
+        }
+
+        .notfound-card {
+            background: linear-gradient(180deg, #f8f8ff 0%, #f3edff 100%);
+            border-radius: 15px;
+            box-shadow: 0 5px 18px rgba(255, 255, 255, 0.5);
+            padding: 22px 18px;
+            margin-top: 8px;
+            border: 1px solid rgba(144, 96, 240, 0.24);
+        }
+
+        .notfound-tag {
+            display: inline-flex;
+            align-items: center;
+            background: #e8e0ff;
+            color: var(--logo-main);
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 1.05rem;
+            padding: 8px 18px;
+            margin-bottom: 18px;
+        }
+
+        .notfound-title {
+            font-weight: 700;
+            font-size: clamp(2rem, 7vw, 3.5rem);
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+            margin-bottom: 14px;
+            color: #111111;
+        }
+
+        .notfound-illustration {
+            width: min(100%, 460px);
+            margin: 4px 0 14px;
+            border-radius: 14px;
+            background: linear-gradient(180deg, #f7f3ff 0%, #ece3ff 100%);
+            padding: 10px;
+            border: 1px solid rgba(144, 96, 240, 0.25);
+        }
+
+        .notfound-illustration svg {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .notfound-desc {
+            color: #5c5c67;
+            font-size: clamp(1.05rem, 3.8vw, 1.85rem);
+            line-height: 1.35;
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container has-bottom-nav">
+        <header class="top-nav">
+            <a class="logo-box" href="{% url 'about' %}">
+                <img src="{% static 'core/logo.png' %}" alt="Logo" class="logo-image">
+            </a>
+            <div class="header-actions d-flex align-items-center gap-2">
+                {% if user.is_authenticated and user.can_access_dashboard %}
+                <button class="btn btn-get-started shadow-sm" onclick="window.location.href='{% url 'dashboard' %}'">Dashboard</button>
+                {% elif user.is_authenticated %}
+                <button class="btn shadow-sm p-0 rounded-circle profile-btn"
+                    style="width: 40px; height: 40px; overflow: hidden;"
+                    onclick="window.location.href='{% url 'profile' %}'">
+                    <i class="bi bi-person-fill profile-btn-icon"></i>
+                </button>
+                {% else %}
+                <button class="btn btn-get-started shadow-sm" onclick="window.location.href='{% url 'register' %}'">Get Started</button>
+                {% endif %}
+                <div class="search-container">
+                    <input type="text" class="search-input" placeholder="Search details...">
+                    <button class="btn-search-cancel" type="button">Cancel</button>
+                    <button class="btn-search-trigger"><i class="bi bi-search"></i></button>
+                </div>
+            </div>
+        </header>
+
+        <main class="content-area px-3 notfound-wrap">
+            <section class="notfound-card">
+                <div class="notfound-tag">Expo Booth Not Found</div>
+                <div class="notfound-illustration" aria-hidden="true">
+                    <svg viewBox="0 0 540 300" fill="none" xmlns="http://www.w3.org/2000/svg" role="img">
+                        <ellipse cx="270" cy="268" rx="118" ry="12" fill="#ddd2ff"/>
+                        <circle cx="126" cy="56" r="16" fill="#fff2a6"/>
+                        <g stroke="#7040e0" stroke-width="4" stroke-linecap="round">
+                            <line x1="126" y1="30" x2="126" y2="18"/>
+                            <line x1="126" y1="94" x2="126" y2="82"/>
+                            <line x1="100" y1="56" x2="88" y2="56"/>
+                            <line x1="164" y1="56" x2="152" y2="56"/>
+                        </g>
+
+                        <path d="M188 136C162 118 155 84 170 60" stroke="#7040e0" stroke-width="7" stroke-linecap="round"/>
+                        <path d="M352 136C378 118 385 84 370 60" stroke="#7040e0" stroke-width="7" stroke-linecap="round"/>
+
+                        <line x1="154" y1="56" x2="188" y2="63" stroke="#7040e0" stroke-width="8" stroke-linecap="round"/>
+                        <line x1="352" y1="63" x2="386" y2="56" stroke="#7040e0" stroke-width="8" stroke-linecap="round"/>
+
+                        <rect x="110" y="38" width="42" height="36" rx="10" fill="#f8f8ff" stroke="#7040e0" stroke-width="5"/>
+                        <rect x="152" y="42" width="14" height="28" rx="6" fill="#f8f8ff" stroke="#7040e0" stroke-width="5"/>
+                        <rect x="166" y="42" width="14" height="28" rx="6" fill="#f8f8ff" stroke="#7040e0" stroke-width="5"/>
+                        <rect x="180" y="38" width="42" height="36" rx="10" fill="#f8f8ff" stroke="#7040e0" stroke-width="5"/>
+
+                        <rect x="318" y="38" width="42" height="36" rx="10" fill="#f8f8ff" stroke="#7040e0" stroke-width="5"/>
+                        <rect x="360" y="42" width="14" height="28" rx="6" fill="#f8f8ff" stroke="#7040e0" stroke-width="5"/>
+                        <rect x="374" y="42" width="14" height="28" rx="6" fill="#f8f8ff" stroke="#7040e0" stroke-width="5"/>
+                        <rect x="388" y="38" width="42" height="36" rx="10" fill="#f8f8ff" stroke="#7040e0" stroke-width="5"/>
+
+                        <rect x="184" y="86" width="172" height="116" rx="20" fill="#d7c9ff" stroke="#7040e0" stroke-width="6"/>
+                        <rect x="198" y="100" width="144" height="88" rx="12" fill="#a070f0"/>
+                        <line x1="234" y1="100" x2="234" y2="188" stroke="#f8f8ff" stroke-width="3"/>
+                        <line x1="270" y1="100" x2="270" y2="188" stroke="#f8f8ff" stroke-width="3"/>
+                        <line x1="306" y1="100" x2="306" y2="188" stroke="#f8f8ff" stroke-width="3"/>
+                        <line x1="198" y1="129" x2="342" y2="129" stroke="#f8f8ff" stroke-width="3"/>
+                        <line x1="198" y1="158" x2="342" y2="158" stroke="#f8f8ff" stroke-width="3"/>
+
+                        <path d="M236 136C244 126 255 126 262 136" stroke="#f8f8ff" stroke-width="6" stroke-linecap="round"/>
+                        <path d="M278 136C286 126 297 126 304 136" stroke="#f8f8ff" stroke-width="6" stroke-linecap="round"/>
+                        <path d="M246 168C257 179 283 179 294 168" stroke="#f8f8ff" stroke-width="6" stroke-linecap="round"/>
+                        <circle cx="220" cy="148" r="4" fill="#ffd4e1"/>
+                        <circle cx="320" cy="148" r="4" fill="#ffd4e1"/>
+
+                        <rect x="252" y="208" width="36" height="10" rx="5" fill="#9060f0"/>
+                        <path d="M234 218V246" stroke="#7040e0" stroke-width="6" stroke-linecap="round"/>
+                        <path d="M306 218V246" stroke="#7040e0" stroke-width="6" stroke-linecap="round"/>
+                        <rect x="216" y="244" width="34" height="14" rx="7" fill="#f8f8ff" stroke="#7040e0" stroke-width="4"/>
+                        <rect x="290" y="244" width="34" height="14" rx="7" fill="#f8f8ff" stroke="#7040e0" stroke-width="4"/>
+
+                        <path d="M168 172C160 180 161 194 171 198" stroke="#9060f0" stroke-width="5" stroke-linecap="round"/>
+                        <path d="M372 172C380 180 379 194 369 198" stroke="#9060f0" stroke-width="5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <h1 class="notfound-title">Oops! This booth is no longer available</h1>
+                <p class="notfound-desc">It may have expired, moved, or does not exist. But your next great supplier is just a click away.</p>
+            </section>
+        </main>
+
+        <footer class="bottom-nav-fixed">
+            <div class="bottom-nav-pill">
+                <div class="nav-indicator"></div>
+                <button class="nav-item" data-link="{% url 'videos' %}">
+                    <i class="bi bi-play-circle-fill"></i>
+                    <span>Videos</span>
+                </button>
+                <button class="nav-item" data-link="{% url 'exhibitors' %}">
+                    <i class="bi bi-buildings-fill"></i>
+                    <span>Exhibitors</span>
+                </button>
+                <button class="nav-item" data-link="{% url 'products' %}">
+                    <i class="bi bi-box-seam-fill"></i>
+                    <span>Products</span>
+                </button>
+                {% if user.is_authenticated %}
+                <button class="nav-item {% if has_unread_chat %}chat-has-unread{% endif %}" data-link="{% url 'chat_list' %}">
+                    <i class="bi bi-chat-dots-fill"></i>
+                    <span>Chat</span>
+                </button>
+                {% endif %}
+            </div>
+        </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'core/script.js' %}"></script>
+</body>
+</html>

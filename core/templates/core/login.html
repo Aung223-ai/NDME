@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NDME - Log In</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts: Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+    <style>
+        .auth-page .app-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .about-top {
+            padding: 14px 16px 8px;
+            text-align: center;
+        }
+
+        .about-close-btn {
+            position: fixed;
+            top: 12px;
+            left: 12px;
+            width: 44px;
+            height: 44px;
+            min-height: 44px;
+            border-radius: 50%;
+            z-index: 1200;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.5);
+        }
+
+        .about-logo-btn {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 170px;
+            min-height: 124px;
+            border: 1.5px solid var(--border-purple);
+            border-radius: 15px;
+            background: #f8f8ff;
+            color: #5a4dd8;
+            font-weight: 700;
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.5);
+        }
+
+        .logo-image-big {
+            width: auto;
+            height: auto;
+            max-width: 100%;
+            max-height: 56px;
+            object-fit: contain;
+            border-radius: 0;
+            background: transparent;
+            padding: 0;
+            display: block;
+        }
+
+        .about-logo-btn .fallback-icon {
+            font-size: 2rem;
+            line-height: 1;
+        }
+
+        .auth-main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px 18px 22px;
+        }
+
+        .auth-shell {
+            width: 100%;
+            max-width: 430px;
+        }
+
+        .login-container {
+            padding-top: 0;
+        }
+
+        .login-card {
+            background: #f8f8ff;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.5);
+        }
+
+        .btn-login-submit {
+            width: 100%;
+            margin-top: 12px;
+        }
+
+        .btn-login-submit:hover {
+            transform: translateY(-1px);
+        }
+
+        @media (min-width: 768px) {
+            .auth-main {
+                padding: 20px 24px 30px;
+            }
+            .login-card {
+                padding: 24px;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .auth-main {
+                padding: 10px 12px 16px;
+            }
+            .login-card {
+                padding: 16px;
+                border-radius: 15px;
+            }
+        }
+    </style>
+    <link rel="icon" href="{% static 'core/favv.png' %}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'core/favv.png' %}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'core/apple-touch-icon.png' %}">
+</head>
+
+<body class="no-scroll auth-page">
+    <div class="app-container">
+        <button class="btn btn-light about-close-btn" type="button" onclick="window.location.href='/'" aria-label="Close">
+            <i class="bi bi-x-lg"></i>
+        </button>
+        <div class="about-top"><a class="logo-box" href="{% url 'about' %}"><img src="{% static 'core/logo.png' %}" alt="Logo" class="logo-image-big"></a></div>
+
+        <main class="content-area auth-main">
+            <div class="auth-shell login-container">
+                <div class="login-card">
+                    <h3 class="fw-bold mb-2">Welcome Back</h3>
+                    <p class="text-muted mb-4">Log in to your NDME account.</p>
+
+                    <form method="post" action="{% url 'login' %}">
+                        {% csrf_token %}
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control" name="login_id" id="login_id"
+                                placeholder="Username, ID, or Email">
+                            <label for="login_id">Username, ID, or Email</label>
+                        </div>
+                        <div class="form-floating mb-3">
+                            <input type="password" class="form-control" name="password" id="password"
+                                placeholder="Password">
+                            <label for="password">Password</label>
+                        </div>
+
+                        <div class="d-flex justify-content-end mb-4">
+                            <a href="#" class="text-decoration-none small"
+                                style="color: var(--text-muted); font-size: 0.8rem;">Forgot Password?</a>
+                        </div>
+
+                        <button type="submit" class="btn btn-login-submit">
+                            Sign In <i class="bi bi-box-arrow-in-right ms-2"></i>
+                        </button>
+                    </form>
+
+                    <div class="text-center mt-4">
+                        <p class="text-muted small mb-2">Don't have an account?</p>
+                        <a href="{% url 'register' %}" class="btn btn-outline-primary w-100 fw-bold">
+                            Register Now <i class="bi bi-person-plus-fill ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'core/script.js' %}"></script>
+</body>
+
+</html>
