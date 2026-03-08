@@ -1,9 +1,39 @@
+# Environment & Virtual Env
 .env
 .venv/
+env/
+venv/
+ENV/
+bin/
+lib/
+include/
+share/
+pyvenv.cfg
+
+# Python
 __pycache__/
 *.py[cod]
-*.sqlite3
+*$py.class
+*.so
+.Python
+
+# Django
+local_settings.py
 db.sqlite3
+*.sqlite3
 media/
 staticfiles/
+collected_static/
+
+# Editors & OS
 .DS_Store
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Project Specific
+scratch/
+tmp/
+*.log
+node_modules/

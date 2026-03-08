@@ -35,8 +35,8 @@ class User(AbstractUser):
         return names.get(self.account_level, 'Visitor')
 
     def get_level_color(self):
-        colors = {'visitor': '#78909C', 'basic': '#4CAF50', 'standard': '#FF9800', 'premium': '#9288F8', 'platinum': '#FFD700'}
-        return colors.get(self.account_level, '#78909C')
+        colors = {'visitor': '#a078f8', 'basic': '#2f69ff', 'standard': '#8850f8', 'premium': '#a078f8', 'platinum': '#a078f8'}
+        return colors.get(self.account_level, '#a078f8')
 
     def is_plan_active(self):
         if self.role == 'admin':
@@ -165,6 +165,16 @@ class SiteContent(models.Model):
     our_vision = models.TextField(blank=True)
     our_mission = models.TextField(blank=True)
     get_in_touch = models.TextField(blank=True)
+    theme_black = models.CharField(max_length=7, default='#111111')
+    theme_white = models.CharField(max_length=7, default='#ffffff')
+    theme_surface = models.CharField(max_length=7, default='#f8f8ff')
+    theme_primary = models.CharField(max_length=7, default='#a078f8')
+    theme_deep = models.CharField(max_length=7, default='#8850f8')
+    theme_accent = models.CharField(max_length=7, default='#2f69ff')
+    site_bg_mode = models.CharField(max_length=10, default='color')
+    site_bg_color = models.CharField(max_length=7, default='#f8f8ff')
+    site_bg_url = models.URLField(blank=True)
+    site_bg_media = models.FileField(upload_to='site_content/backgrounds/', blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):

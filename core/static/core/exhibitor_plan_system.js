@@ -227,7 +227,7 @@
         document.getElementById("boothPreview").innerHTML = `
             <strong>${company}</strong><br>
             <span class="status-pill">${plan}</span>
-            <p style="margin:8px 0 0;color:#5e6678;">${desc}</p>
+            <p style="margin:8px 0 0;color:#a078f8;">${desc}</p>
         `;
     }
 

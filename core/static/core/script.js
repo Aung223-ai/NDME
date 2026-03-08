@@ -1,4 +1,70 @@
 document.addEventListener('DOMContentLoaded', () => {
+    function initTheme() {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        localStorage.setItem('theme', 'dark');
+        updateThemeToggleIcons('dark');
+    }
+
+    function toggleTheme() {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        localStorage.setItem('theme', 'dark');
+        updateThemeToggleIcons('dark');
+    }
+
+    function updateThemeToggleIcons(theme) {
+        document.querySelectorAll('.theme-toggle-btn i').forEach(icon => {
+            icon.className = theme === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
+        });
+    }
+
+    // Initialize theme immediately
+    initTheme();
+
+    window.toggleTheme = toggleTheme;
+
+    function applyThemeConfig(theme) {
+        if (!theme || typeof theme !== 'object') return;
+        const root = document.documentElement;
+        const isDark = root.getAttribute('data-theme') === 'dark';
+
+        // We only override primary/accent colors from the booth config. 
+        // Surface and backgrounds are handled by the global theme system (CSS variables).
+        const primary = theme.theme_primary || '#8257e5';
+        const deep = theme.theme_deep || '#6a44bf';
+        const accent = theme.theme_accent || '#9d6fff';
+
+        root.style.setProperty('--primary-purple', primary);
+        root.style.setProperty('--primary-purple-deep', deep);
+        root.style.setProperty('--border-purple', primary);
+
+        let styleEl = document.getElementById('runtime-theme-override');
+        if (!styleEl) {
+            styleEl = document.createElement('style');
+            styleEl.id = 'runtime-theme-override';
+            document.head.appendChild(styleEl);
+        }
+
+        // Refined overrides that respect the global theme for backgrounds
+        styleEl.textContent = `
+            .btn-get-started, .nav-item.active, .plan-badge, .filter-chip.active { background: linear-gradient(135deg, ${primary} 0%, ${deep} 100%) !important; color: #ffffff !important; }
+            .admin-chat-float, .expo-visit-btn, .booth-action-nav .chat-mvp-btn { background: linear-gradient(180deg, ${accent} 0%, ${accent} 55%, ${accent} 100%) !important; border-color: ${accent} !important; color: #ffffff !important; }
+            .booth-action-nav .chat-mvp-btn span, .booth-action-nav .chat-mvp-btn i { color: #ffffff !important; }
+            .tag-admin, .tag-visitor, .plan-cta { border-color: ${primary} !important; color: ${isDark ? primary : deep} !important; }
+            .like-btn.liked, .product-like-btn.liked { background: linear-gradient(135deg, ${primary} 0%, ${deep} 100%) !important; border-color: ${deep} !important; color: #ffffff !important; }
+        `;
+    }
+
+    function loadThemeConfig() {
+        fetch('/theme-config/', { credentials: 'same-origin' })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((data) => {
+                if (data) applyThemeConfig(data);
+            })
+            .catch(() => { });
+    }
+
+    loadThemeConfig();
+
     function runWhenIdle(fn) {
         if (window.requestIdleCallback) {
             window.requestIdleCallback(fn, { timeout: 800 });

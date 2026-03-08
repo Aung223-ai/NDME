@@ -1,3 +1,22 @@
-Django>=4.2,<5.0
-Pillow>=10.0.0
-gunicorn>=21.2.0
+altgraph @ file:///AppleInternal/Library/BuildRoots/4~CDlvugAeMYaHcTWIELyAQ2joHAecmlI0GAlKPsw/Library/Caches/com.apple.xbs/Sources/python3/altgraph-0.17.2-py2.py3-none-any.whl
+asgiref==3.11.0
+distlib==0.4.0
+dj-database-url==3.0.1
+Django==4.2.7
+django-bootstrap5==25.2
+django-phonenumber-field==8.3.0
+filelock==3.19.1
+future @ file:///AppleInternal/Library/BuildRoots/4~CDlvugAeMYaHcTWIELyAQ2joHAecmlI0GAlKPsw/Library/Caches/com.apple.xbs/Sources/python3/future-0.18.2-py3-none-any.whl
+gunicorn==21.2.0
+macholib @ file:///AppleInternal/Library/BuildRoots/4~CDlvugAeMYaHcTWIELyAQ2joHAecmlI0GAlKPsw/Library/Caches/com.apple.xbs/Sources/python3/macholib-1.15.2-py2.py3-none-any.whl
+numpy==1.24.3
+packaging==25.0
+phonenumbers==9.0.23
+Pillow==10.1.0
+platformdirs==4.4.0
+psycopg2-binary==2.9.11
+six @ file:///AppleInternal/Library/BuildRoots/4~CDlvugAeMYaHcTWIELyAQ2joHAecmlI0GAlKPsw/Library/Caches/com.apple.xbs/Sources/python3/six-1.15.0-py2.py3-none-any.whl
+sqlparse==0.5.5
+typing_extensions==4.15.0
+virtualenv==20.35.4
+whitenoise==6.11.0

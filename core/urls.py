@@ -10,6 +10,7 @@ urlpatterns = [
     path('products/', views.products, name='products'),
     path('products/type/<slug:type_slug>/', views.products_by_type, name='products_by_type'),
     path('about/', views.about_view, name='about'),
+    path('theme-config/', views.theme_config, name='theme_config'),
     path('pricing/', views.exhibitor_plan_system, name='pricing'),
 
     path('chat/', views.meet, name='chat_list'),

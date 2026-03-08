@@ -87,3 +87,19 @@ class SmokeTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Liked Products")
         self.assertContains(response, "Solar Controller X")
+
+    def test_theme_config_endpoint_returns_palette(self):
+        response = self.client.get(reverse("theme_config"))
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        for key in [
+            "theme_black",
+            "theme_white",
+            "theme_surface",
+            "theme_primary",
+            "theme_deep",
+            "theme_accent",
+            "site_bg_mode",
+            "site_bg_color",
+        ]:
+            self.assertIn(key, payload)

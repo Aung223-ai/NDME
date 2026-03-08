@@ -1,8 +1,8 @@
 :root {
-    --primary: #9288F8;
-    --bg: #f4f6ff;
-    --text: #141826;
-    --muted: #6c7488;
+    --primary: #a078f8;
+    --bg: #a078f8;
+    --text: #a078f8;
+    --muted: #a078f8;
     --card: #ffffff;
     --border: rgba(146, 136, 248, 0.18);
     --shadow: 0 18px 40px rgba(16, 24, 40, 0.12);
@@ -58,7 +58,7 @@ body {
 }
 
 .btn-plain {
-    background: #fff;
+    background: #ffffff;
     border: 1px solid var(--border);
     color: var(--text);
     border-radius: 12px;
@@ -134,7 +134,7 @@ body {
     border: 1px solid var(--border);
     border-radius: 12px;
     padding: 18px;
-    background: linear-gradient(180deg, #ffffff 0%, #f8f7ff 100%);
+    background: linear-gradient(180deg, #ffffff 0%, #f8f8ff 100%);
     box-shadow: 0 16px 36px rgba(16, 24, 40, 0.12);
     display: grid;
     gap: 12px;
@@ -186,7 +186,7 @@ body {
     padding: 3px 10px;
     border-radius: 12px;
     background: rgba(146, 136, 248, 0.18);
-    color: #5d49d8;
+    color: #a078f8;
     margin-left: 8px;
 }
 
@@ -202,12 +202,12 @@ body {
 }
 
 .btn-primary {
-    background: linear-gradient(135deg, #b9b2ff 0%, #9288F8 100%);
-    color: #fff;
+    background: linear-gradient(135deg, #a078f8 0%, #a078f8 100%);
+    color: #ffffff;
 }
 
 .btn-outline {
-    background: #fff;
+    background: #ffffff;
     color: var(--primary);
     border-color: var(--primary);
 }
@@ -235,7 +235,7 @@ body {
 
 label {
     font-size: 13px;
-    color: #4f5a72;
+    color: #a078f8;
     font-weight: 500;
 }
 
@@ -258,12 +258,12 @@ select:focus {
 }
 
 .error {
-    border-color: #ff6f6f;
+    border-color: #a078f8;
 }
 
 .error-msg {
     min-height: 14px;
-    color: #dd4545;
+    color: #a078f8;
     font-size: 12px;
 }
 
@@ -281,13 +281,13 @@ select:focus {
     border-radius: 12px;
     padding: 10px;
     margin-bottom: 10px;
-    background: #fff;
+    background: #ffffff;
 }
 
 .sticky-cta {
     position: sticky;
     bottom: 12px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0), #fff 45%);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0), #ffffff 45%);
     padding-top: 18px;
     margin-top: 10px;
 }
@@ -304,7 +304,7 @@ select:focus {
     border-radius: 12px;
     padding: 12px;
     font-size: 14px;
-    background: #fff;
+    background: #ffffff;
 }
 
 .table-controls {
@@ -319,7 +319,7 @@ select:focus {
     border-radius: 12px;
     font-size: 12px;
     border: 1px solid var(--border);
-    background: #fafbff;
+    background: #a078f8;
 }
 
 .messages-layout {
@@ -331,7 +331,7 @@ select:focus {
 .chat-detail {
     border: 1px solid var(--border);
     border-radius: 12px;
-    background: #fff;
+    background: #ffffff;
 }
 
 .chat-list {
@@ -346,7 +346,7 @@ select:focus {
 }
 
 .chat-item.active {
-    background: #f4f1ff;
+    background: #f8f8ff;
 }
 
 .chat-header {
@@ -372,8 +372,8 @@ select:focus {
 
 .bubble.me {
     margin-left: auto;
-    background: #f3f0ff;
-    border-color: #d6cbff;
+    background: #f8f8ff;
+    border-color: #a078f8;
 }
 
 .chat-input-wrap {
@@ -383,7 +383,7 @@ select:focus {
     border-top: 1px solid var(--border);
     position: sticky;
     bottom: 0;
-    background: #fff;
+    background: #ffffff;
 }
 
 .modal-wrap {
@@ -403,7 +403,7 @@ select:focus {
 
 .modal-card {
     width: min(520px, 100%);
-    background: #fff;
+    background: #ffffff;
     border-radius: 12px;
     padding: 16px;
 }
@@ -422,8 +422,8 @@ select:focus {
     position: fixed;
     right: 12px;
     bottom: 12px;
-    background: #232839;
-    color: #fff;
+    background: #a078f8;
+    color: #ffffff;
     padding: 10px 12px;
     border-radius: 12px;
     font-size: 13px;

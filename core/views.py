@@ -32,6 +32,17 @@ DEFAULT_SITE_CONTENT = {
     'get_in_touch': 'Contact us at support@ndme.com or +95 9 000 000 000.',
 }
 
+THEME_DEFAULTS = {
+    'theme_black': '#111111',
+    'theme_white': '#ffffff',
+    'theme_surface': '#f5f0ff',
+    'theme_primary': '#8f63f9',
+    'theme_deep': '#6f3fe8',
+    'theme_accent': '#b190ff',
+    'site_bg_mode': 'color',
+    'site_bg_color': '#f5f0ff',
+}
+
 DEFAULT_PLAN_SETTINGS = {
     'basic': {
         'display_name': 'Basic Booth',
@@ -133,8 +144,8 @@ DEFAULT_PRODUCT_DETAIL_VALUES = {
     'product_detail_weight': '24.5 kg',
     'product_detail_description': 'High-efficiency monocrystalline module with advanced cell technology for residential and commercial rooftop systems.',
     'product_detail_note': 'Minimum order quantity is 5 units. Installation service available upon request.',
-    'product_detail_color_1': '#333333',
-    'product_detail_color_2': '#C0C0C0',
+    'product_detail_color_1': '#a078f8',
+    'product_detail_color_2': '#a078f8',
     'seller_company_name': 'SunPower Solutions',
     'seller_city': 'Yangon, Myanmar',
     'seller_address': 'No. 123, Pyay Road, Kamaryut Tsp',
@@ -209,7 +220,21 @@ def _get_product_types():
 
 def _get_site_content():
     content, _ = SiteContent.objects.get_or_create(id=1, defaults=DEFAULT_SITE_CONTENT)
+    dirty = False
+    for field, default in THEME_DEFAULTS.items():
+        if not getattr(content, field, None):
+            setattr(content, field, default)
+            dirty = True
+    if dirty:
+        content.save()
     return content
+
+
+def _sanitize_hex(value, fallback):
+    raw = (value or '').strip().lower()
+    if re.fullmatch(r'#[0-9a-f]{6}', raw):
+        return raw
+    return fallback
 
 
 def _get_plan_settings():
@@ -1275,9 +1300,14 @@ def digital_booth_view(request):
     while len(phone_slots) < 5:
         phone_slots.append('')
 
+    focus = (request.GET.get('focus') or '').strip().lower()
+    if focus not in {'booth', 'video'}:
+        focus = ''
+
     return render(request, 'core/digital_booth.html', {
         'booth': booth,
         'seller_phone_slots': phone_slots,
+        'focus_mode': focus,
         'plan_name': request.user.get_level_name(),
         'feature_access': {
             'direct_message': request.user.can_access_meet(),
@@ -1527,6 +1557,21 @@ def about_view(request):
     return render(request, 'core/about.html', {
         'site_content': _get_site_content(),
         'plans': ordered_plans,
+    })
+
+
+def theme_config(request):
+    return JsonResponse({
+        'theme_black': THEME_DEFAULTS['theme_black'],
+        'theme_white': THEME_DEFAULTS['theme_white'],
+        'theme_surface': THEME_DEFAULTS['theme_surface'],
+        'theme_primary': THEME_DEFAULTS['theme_primary'],
+        'theme_deep': THEME_DEFAULTS['theme_deep'],
+        'theme_accent': THEME_DEFAULTS['theme_accent'],
+        'site_bg_mode': THEME_DEFAULTS['site_bg_mode'],
+        'site_bg_color': THEME_DEFAULTS['site_bg_color'],
+        'site_bg_url': '',
+        'site_bg_media_url': '',
     })
 
 
@@ -1801,7 +1846,7 @@ def product_detail(request, user_id=None, slot=None):
     if booth and booth.product_detail_color_2:
         colors.append(booth.product_detail_color_2)
     if not colors:
-        colors = ['#333333', '#C0C0C0']
+        colors = ['#a078f8', '#a078f8']
     is_liked = False
     if request.user.is_authenticated and booth:
         is_liked = BoothLike.objects.filter(user=request.user, booth=booth).exists()
@@ -1873,7 +1918,7 @@ def product_item_detail(request, product_id):
     if booth and booth.product_detail_color_2:
         product_colors.append(booth.product_detail_color_2)
     if not product_colors:
-        product_colors = ['#333333', '#C0C0C0']
+        product_colors = ['#a078f8', '#a078f8']
 
     return render(request, 'core/product_detail.html', {
         'product': product,

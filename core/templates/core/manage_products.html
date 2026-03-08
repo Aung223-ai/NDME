@@ -271,16 +271,16 @@
         ];
 
         const bgByLevel = {
-            success: 'linear-gradient(135deg,#2f69ff 0%,#1f4fd8 55%,#173ea8 100%)',
-            error: 'linear-gradient(135deg,#ff6b6b 0%,#ef4444 100%)',
-            warning: 'linear-gradient(135deg,#ffb703 0%,#fb8500 100%)',
-            info: 'linear-gradient(135deg,#2f69ff 0%,#1f4fd8 55%,#173ea8 100%)'
+            success: 'linear-gradient(135deg,#2f69ff 0%,#2f69ff 55%,#2f69ff 100%)',
+            error: 'linear-gradient(135deg,#a078f8 0%,#a078f8 100%)',
+            warning: 'linear-gradient(135deg,#a078f8 0%,#a078f8 100%)',
+            info: 'linear-gradient(135deg,#2f69ff 0%,#2f69ff 55%,#2f69ff 100%)'
         };
 
         msgs.forEach((m, idx) => {
             const t = document.createElement('div');
             t.textContent = m.text;
-            t.style.color = '#fff';
+            t.style.color = '#ffffff';
             t.style.fontWeight = '700';
             t.style.fontSize = '0.9rem';
             t.style.padding = '10px 14px';

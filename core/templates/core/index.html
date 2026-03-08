@@ -20,93 +20,72 @@
 <body>
     <div class="app-container has-bottom-nav">
         <header class="top-nav">
-            <a class="logo-box" href="{% url 'about' %}"><img src="{% static 'core/logo.png' %}" alt="Logo" class="logo-image"></a>
-            <div class="header-actions d-flex align-items-center gap-2">
-                {% if user.is_authenticated %}
-
-                {% if user.can_access_dashboard %}
-                <button class="btn btn-get-started shadow-sm"
-                    onclick="window.location.href='{% url 'dashboard' %}'">Dashboard</button>
-                {% else %}
-                <button class="btn shadow-sm p-0 rounded-circle profile-btn"
-                    style="width: 40px; height: 40px; overflow: hidden;"
-                    onclick="window.location.href='{% url 'profile' %}'">
-                    <i class="bi bi-person-fill profile-btn-icon"></i>
-                </button>
-                {% endif %}
-                {% else %}
-                <button class="btn btn-get-started shadow-sm" onclick="window.location.href='{% url 'register' %}'">Get
-                    Started</button>
-                {% endif %}
-                <div class="search-container">
-                    <input type="text" class="search-input" placeholder="Search solar products...">
-                    <button class="btn-search-cancel" type="button">Cancel</button>
-                    <button class="btn-search-trigger"><i class="bi bi-search"></i></button>
-                </div>
+            <a class="logo-box" href="{% url 'about' %}">
+                <img src="{% static 'core/logo.png' %}" alt="Logo" class="logo-image">
+            </a>
+            <div class="search-container">
+                <i class="bi bi-search text-muted"></i>
+                <input type="text" class="search-input" placeholder="Search videos...">
             </div>
+            {% if user.is_authenticated %}
+            <button class="profile-btn" onclick="window.location.href='{% url 'profile' %}'">
+                <i class="bi bi-person-fill"></i>
+            </button>
+            {% else %}
+            <button class="btn btn-get-started" onclick="window.location.href='{% url 'register' %}'">Join</button>
+            {% endif %}
         </header>
 
         <!-- Content Area -->
-        <main class="content-area px-3 pb-5">
-            {% if video_booths %}
-            {% for booth in video_booths %}
-            <div class="video-card mb-4" data-search="{{ booth.company_name|default:booth.user.username }} {{ booth.company_tagline|default:'' }} {{ booth.user.username }}">
-                <div class="card-header-custom d-flex justify-content-between align-items-center mb-2">
-                    <div class="d-flex align-items-center">
-                        <div class="company-logo-wrap company-logo-sm me-2" data-logo-ratio="{{ booth.company_logo_ratio|default:'r1_1' }}">
-                            {% if booth.company_logo %}
-                            <img src="{{ booth.company_logo.url }}" alt="Logo" class="company-logo-img">
+        <main class="content-area px-3">
+            {% if featured_videos %}
+            <section class="video-feed">
+                {% for video in featured_videos %}
+                <div class="video-card" data-search="{{ video.title }} {{ video.booth.company_name }}">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="company-logo-wrap me-3">
+                            {% if video.booth.company_logo %}
+                            <img src="{{ video.booth.company_logo.url }}" alt="Logo" class="company-logo-img">
                             {% else %}
-                            <div class="w-100 h-100 d-flex align-items-center justify-content-center">
-                                <span class="company-logo-initial">{{ booth.company_name|default:booth.user.username|slice:":1" }}</span>
+                            <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-light">
+                                <span class="fw-bold">{{ video.booth.company_name|slice:":1" }}</span>
                             </div>
                             {% endif %}
                         </div>
-                        <span class="company-name">{{ booth.company_name|default:booth.user.username }}</span>
+                        <div>
+                            <h6 class="company-name mb-0">{{ video.booth.company_name }}</h6>
+                            <small class="text-muted">{{ video.booth.user.get_level_name }}</small>
+                        </div>
                     </div>
-                </div>
-                <h6 class="video-title mb-3">{{ booth.company_tagline|default:'Company Introduction Video' }}</h6>
-                <div class="video-thumbnail-container position-relative">
-                    {% if booth.video_kind == 'file' %}
-                    <video controls class="img-fluid rounded-4 w-100" preload="metadata">
-                        <source src="{{ booth.video_src }}">
-                    </video>
-                    {% elif booth.video_kind == 'embed' %}
-                    <div class="ratio ratio-16x9">
-                        <iframe src="{{ booth.video_embed_src }}" title="Video player" allowfullscreen loading="lazy"></iframe>
-                    </div>
-                    {% elif booth.video_kind == 'link' %}
-                    <video controls class="img-fluid rounded-4 w-100" preload="metadata">
-                        <source src="{{ booth.video_src }}">
-                    </video>
-                    {% else %}
-                    <img src="https://images.unsplash.com/photo-1508514177221-18d14037bceb?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Video" class="img-fluid rounded-4">
-                    {% endif %} 
-                    {% if not booth.video_kind %}
-                    <div class="play-button-overlay">
-                        <i class="bi bi-play-circle-fill"></i>
-                    </div>
-                    {% endif %}
-                </div>
-                <div class="d-flex align-items-center justify-content-between mt-3">
-                    <div class="d-flex align-items-center gap-2">
-                        <button class="btn btn-light rounded-circle shadow-sm mobile-back-icon share-btn" type="button" title="Copy Link" data-share-url="{% url 'exhibitor_detail' booth.user_id %}">
-                            <i class="bi bi-share-fill"></i>
-                        </button>
-                        {% if user.is_authenticated %}
-                        <button class="btn btn-light rounded-circle shadow-sm mobile-back-icon like-btn {% if booth.id in liked_booth_ids %}liked{% endif %}" type="button" title="Like" data-booth-id="{{ booth.id }}" data-can-like="1">
-                            <i class="bi bi-heart-fill"></i>
-                        </button>
+                    <p class="video-title">{{ video.title }}</p>
+                    <div class="video-thumbnail-container">
+                        {% if video.thumbnail %}
+                        <img src="{{ video.thumbnail.url }}" alt="Thumbnail">
+                        {% else %}
+                        <div class="w-100 h-100 bg-secondary d-flex align-items-center justify-content-center">
+                            <i class="bi bi-play-fill text-white fs-1"></i>
+                        </div>
                         {% endif %}
                     </div>
-                    <button class="btn btn-see-more" onclick="window.location.href='{% url 'exhibitor_detail' booth.user_id %}'">Visit Booth <i class="bi bi-arrow-right-short ms-1"></i></button>
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="d-flex gap-2">
+                            <button class="mobile-back-icon"
+                                onclick="navigator.clipboard.writeText('{{ request.build_absolute_uri }}')">
+                                <i class="bi bi-share"></i>
+                            </button>
+                        </div>
+                        <button class="btn-see-more"
+                            onclick="window.location.href='{% url 'exhibitor_detail' video.booth.user_id %}'">
+                            Visit Booth <i class="bi bi-chevron-right"></i>
+                        </button>
+                    </div>
                 </div>
-            </div>
-            {% endfor %}
+                {% endfor %}
+            </section>
             {% else %}
-            <div class="video-card mb-5 text-center">
+            <div class="video-card text-center">
                 <h5 class="fw-bold mb-2">No Videos Yet</h5>
-                <p class="text-muted small mb-3">Approved exhibitors with video are not available at the moment.</p>
+                <p class="text-muted small mb-0">Approved exhibitors with videos are not available yet.</p>
             </div>
             {% endif %}
         </main>
@@ -114,30 +93,27 @@
         <!-- Bottom Navigation -->
         <footer class="bottom-nav-fixed">
             <div class="bottom-nav-pill">
-                <div class="nav-indicator"></div>
-                <button class="nav-item active" data-link="{% url 'videos' %}">
+                <a class="nav-item active" href="{% url 'videos' %}">
                     <i class="bi bi-play-circle-fill"></i>
                     <span>Videos</span>
-                </button>
-                <button class="nav-item" data-link="{% url 'exhibitors' %}">
+                </a>
+                <a class="nav-item" href="{% url 'exhibitors' %}">
                     <i class="bi bi-buildings-fill"></i>
                     <span>Exhibitors</span>
-                </button>
-                <button class="nav-item" data-link="{% url 'products' %}">
+                </a>
+                <a class="nav-item" href="{% url 'products' %}">
                     <i class="bi bi-box-seam-fill"></i>
                     <span>Products</span>
-                </button>
+                </a>
                 {% if user.is_authenticated %}
-                <button class="nav-item {% if has_unread_chat %}chat-has-unread{% endif %}" data-link="{% url 'chat_list' %}">
+                <a class="nav-item" href="{% url 'chat_list' %}">
                     <i class="bi bi-chat-dots-fill"></i>
                     <span>Chat</span>
-                </button>
+                </a>
                 {% endif %}
             </div>
         </footer>
     </div>
-
-    <!-- Bootstrap 5 JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{% static 'core/script.js' %}"></script>
 </body>

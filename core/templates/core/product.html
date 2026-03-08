@@ -10,9 +10,15 @@
     <!-- Google Fonts: Outfit -->
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Bootstrap Icons -->
-        {% load static %}
+    {% load static %}
     <link rel="stylesheet" href="{% static 'core/style.css' %}">
     <style>
+        .app-container.mobile-card-layout,
+        .app-container.mobile-card-layout .content-area {
+            background: transparent !important;
+            background-color: transparent !important;
+        }
+
         .logo-box-spacer {
             opacity: 0;
             pointer-events: none;
@@ -38,13 +44,13 @@
             margin: 0;
             font-weight: 700;
             font-size: 1rem;
-            color: #1f2430;
+            color: #111111;
         }
 
         .see-all-btn {
-            border: 1.5px solid rgba(146, 136, 248, 0.4);
+            border: 1.5px solid rgba(17, 17, 17, 0.22);
             background: #f8f8ff;
-            color: var(--primary-purple);
+            color: #111111;
             font-size: 0.86rem;
             font-weight: 600;
             line-height: 1;
@@ -91,7 +97,7 @@
         .product-image-box {
             aspect-ratio: 1 / 1;
             overflow: hidden;
-            background: #eef2f8;
+            background: #a078f8;
             border-radius: 12px;
             margin-bottom: 0.55rem;
         }
@@ -106,12 +112,12 @@
             font-weight: 600;
             font-size: 0.8rem;
             line-height: 1.35;
-            color: #1f2430;
+            color: #111111;
             margin-bottom: 0.25rem;
         }
 
         .product-price {
-            color: #0d6efd;
+            color: #111111;
             font-size: 0.8rem;
             font-weight: 700;
         }
@@ -124,9 +130,9 @@
             height: 34px;
             min-height: 34px;
             border-radius: 12px;
-            border: 1px solid #d9d6ff;
+            border: 1px solid #f8f8ff;
             background: #f8f8ff;
-            color: #6e63d8;
+            color: #111111;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -137,18 +143,22 @@
 
         .product-like-btn:not(.liked) {
             background: #f8f8ff;
-            color: #5c5c70;
-            border-color: #d9d6ff;
+            color: #111111;
+            border-color: #f8f8ff;
         }
 
         .product-like-btn.liked {
-            background: linear-gradient(135deg, #b088f8 0%, #8850f8 100%);
-            color: #fff;
-            border-color: #8850f8;
-            box-shadow: 0 5px 15px rgba(136, 80, 248, 0.45);
+            background: #111111;
+            color: #ffffff;
+            border-color: #111111;
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.5);
             transform: scale(1.03);
         }
 
+        .product-like-btn.liked i,
+        .product-like-btn:not(.liked) i {
+            color: inherit !important;
+        }
     </style>
     <link rel="icon" href="{% static 'core/favv.png' %}">
     <link rel="icon" type="image/png" sizes="32x32" href="{% static 'core/favv.png' %}">
@@ -156,10 +166,11 @@
 </head>
 
 <body>
-    <div class="app-container has-bottom-nav">
+    <div class="app-container has-bottom-nav mobile-card-layout">
         <header class="top-nav">
             {% if not active_type %}
-            <a class="logo-box" href="{% url 'about' %}"><img src="{% static 'core/logo.png' %}" alt="Logo" class="logo-image"></a>
+            <a class="logo-box" href="{% url 'about' %}"><img src="{% static 'core/logo.png' %}" alt="Logo"
+                    class="logo-image"></a>
             {% else %}
             <div class="logo-box logo-box-spacer" aria-hidden="true"></div>
             {% endif %}
@@ -167,16 +178,21 @@
                 {% if user.is_authenticated %}
 
                 {% if user.can_access_dashboard %}
-                <button class="btn btn-get-started shadow-sm"
-                    onclick="window.location.href='{% url 'dashboard' %}'">Dashboard</button>
+                <button class="profile-btn" onclick="window.location.href='{% url 'dashboard' %}'" title="Dashboard">
+                    <i class="bi bi-grid-fill"></i>
+                </button>
                 {% else %}
-                <button class="btn shadow-sm p-0 rounded-circle profile-btn"
-                    style="width: 40px; height: 40px; overflow: hidden;"
-                    onclick="window.location.href='{% url 'profile' %}'">
+                <button class="profile-btn" onclick="window.location.href='{% url 'profile' %}'" title="Profile">
                     <i class="bi bi-person-fill profile-btn-icon"></i>
                 </button>
                 {% endif %}
+                <button class="theme-toggle-btn" onclick="toggleTheme()" title="Toggle Theme">
+                    <i class="bi bi-moon-stars-fill"></i>
+                </button>
                 {% else %}
+                <button class="theme-toggle-btn me-1" onclick="toggleTheme()" title="Toggle Theme">
+                    <i class="bi bi-moon-stars-fill"></i>
+                </button>
                 <button class="btn btn-get-started shadow-sm" onclick="window.location.href='{% url 'register' %}'">Get
                     Started</button>
                 {% endif %}
@@ -191,7 +207,9 @@
         <!-- Content Area -->
         <main class="content-area px-3 pb-5">
             {% if active_type %}
-            <button class="btn btn-light x-close-btn" type="button" onclick="window.location.href='{% url 'products' %}'" aria-label="Close">
+            <button class="mobile-back-icon x-close-btn" type="button"
+                style="position: fixed; top: 12px; left: 12px; z-index: 1200;"
+                onclick="window.location.href='{% url 'products' %}'" aria-label="Close">
                 <i class="bi bi-x-lg"></i>
             </button>
             {% endif %}
@@ -201,22 +219,27 @@
                 <div class="category-head">
                     <h6 class="category-title">{{ section.title }}</h6>
                     {% if not active_type %}
-                    <button class="see-all-btn" type="button" onclick="window.location.href='{% url 'products_by_type' type_key %}'">See More</button>
+                    <button class="see-all-btn" type="button"
+                        onclick="window.location.href='{% url 'products_by_type' type_key %}'">See More</button>
                     {% endif %}
                 </div>
                 <div class="scrolling-wrapper">
                     {% for p in section.items %}
-                    <div class="product-card-min" data-search="{{ p.name }} {{ p.company }} {{ p.company|default:'' }}" onclick="if(!event.target.closest('.product-like-btn')){window.location.href='{% url 'product_item_detail' p.id %}'}">
+                    <div class="product-card-min" data-search="{{ p.name }} {{ p.company }} {{ p.company|default:'' }}"
+                        onclick="if(!event.target.closest('.product-like-btn')){window.location.href='{% url 'product_item_detail' p.id %}'}">
                         {% if user.is_authenticated %}
-                        <button class="product-like-btn like-btn {% if p.booth_id in liked_booth_ids %}liked{% endif %}" type="button" data-booth-id="{{ p.booth_id }}" data-can-like="1">
+                        <button class="product-like-btn like-btn {% if p.booth_id in liked_booth_ids %}liked{% endif %}"
+                            type="button" data-booth-id="{{ p.booth_id }}" data-can-like="1">
                             <i class="bi bi-heart-fill"></i>
                         </button>
                         {% endif %}
                         <div class="product-image-box">
                             {% if p.image_url %}
-                            <img src="{{ p.image_url }}" alt="{{ p.name }}" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22640%22 height=%22640%22 viewBox=%220 0 640 640%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%25%22 stop-color=%22%23A078F8%22/%3E%3Cstop offset=%22100%25%22 stop-color=%22%238850F8%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22640%22 height=%22640%22 rx=%2248%22 fill=%22url(%23g)%22/%3E%3Cg fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2218%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M180 390h280%22/%3E%3Cpath d=%22M220 320l100-170 100 170%22/%3E%3Cpath d=%22M290 262h60%22/%3E%3C/g%3E%3C/svg%3E';">
+                            <img src="{{ p.image_url }}" alt="{{ p.name }}"
+                                onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22640%22 height=%22640%22 viewBox=%220 0 640 640%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%25%22 stop-color=%22%23A078F8%22/%3E%3Cstop offset=%22100%25%22 stop-color=%22%238850F8%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22640%22 height=%22640%22 rx=%2248%22 fill=%22url(%23g)%22/%3E%3Cg fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2218%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M180 390h280%22/%3E%3Cpath d=%22M220 320l100-170 100 170%22/%3E%3Cpath d=%22M290 262h60%22/%3E%3C/g%3E%3C/svg%3E';">
                             {% else %}
-                            <img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640' viewBox='0 0 640 640'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23A078F8'/%3E%3Cstop offset='100%25' stop-color='%238850F8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='640' height='640' rx='48' fill='url(%23g)'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='18' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M180 390h280'/%3E%3Cpath d='M220 320l100-170 100 170'/%3E%3Cpath d='M290 262h60'/%3E%3C/g%3E%3C/svg%3E" alt="{{ p.name }}">
+                            <img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640' viewBox='0 0 640 640'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23A078F8'/%3E%3Cstop offset='100%25' stop-color='%238850F8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='640' height='640' rx='48' fill='url(%23g)'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='18' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M180 390h280'/%3E%3Cpath d='M220 320l100-170 100 170'/%3E%3Cpath d='M290 262h60'/%3E%3C/g%3E%3C/svg%3E"
+                                alt="{{ p.name }}">
                             {% endif %}
                         </div>
                         <div class="product-name-label">{{ p.name }}</div>
@@ -252,7 +275,8 @@
                     <span>Products</span>
                 </button>
                 {% if user.is_authenticated %}
-                <button class="nav-item {% if has_unread_chat %}chat-has-unread{% endif %}" data-link="{% url 'chat_list' %}">
+                <button class="nav-item {% if has_unread_chat %}chat-has-unread{% endif %}"
+                    data-link="{% url 'chat_list' %}">
                     <i class="bi bi-chat-dots-fill"></i>
                     <span>Chat</span>
                 </button>
